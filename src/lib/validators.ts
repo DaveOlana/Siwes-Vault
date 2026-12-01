@@ -1,6 +1,38 @@
-import { validateStartDate } from "./date-engine";
+import { SIWES_TOTAL_WEEKS, validateStartDate } from "./date-engine";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const MAX_DIAGRAM_BYTES = 2 * 1024 * 1024; // 2 MB (OQ-08)
+export const MAX_DIAGRAM_DIMENSION_PX = 1600; // 1600px (OQ-08)
+export const ALLOWED_DIAGRAM_MIME_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+] as const;
+
+export type DiagramMimeType = (typeof ALLOWED_DIAGRAM_MIME_TYPES)[number];
+export type DiagramSource = "upload" | "sketchpad";
+
+export interface DailyEntryPayload {
+  activitySummary: string;
+  toolsUsed: string[];
+  keyTakeaway: string | null;
+}
+
+export interface DiagramUploadMeta {
+  weekNumber: number;
+  diagramSource: DiagramSource;
+  mimeType: DiagramMimeType;
+  sizeBytes: number;
+}
+
+export type VaultFilterScope = "all" | "logged" | "diagrams";
+
+export interface VaultSearchParams {
+  q: string;
+  weekNumber: number | null;
+  tool: string;
+  scope: VaultFilterScope;
+}
 
 export interface RegisterPayload {
   name: string;
@@ -133,4 +165,167 @@ export function validatePlacementInput(
       institutionSupervisorName: cleanOptional(input.institutionSupervisorName),
     },
   };
+}
+
+/**
+ * Normalize comma-separated strings or string arrays into unique tool/skill tags.
+ */
+export function normalizeToolsUsed(raw: unknown): string[] {
+  const candidates: string[] = [];
+
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (typeof item === "string") {
+        candidates.push(...item.split(","));
+      }
+    }
+  } else if (typeof raw === "string") {
+    candidates.push(...raw.split(","));
+  }
+
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const candidate of candidates) {
+    const cleaned = candidate.trim().replace(/\s+/g, " ");
+    if (!cleaned || cleaned.length > 40) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+    if (result.length >= 20) break;
+  }
+
+  return result;
+}
+
+export function validateDailyEntryInput(
+  input: Record<string, unknown>
+): ValidationResult<DailyEntryPayload> {
+  const activitySummary = cleanRequired(input.activitySummary);
+  if (!activitySummary) {
+    return {
+      ok: false,
+      field: "activitySummary",
+      error: "Write a short summary of your work before saving.",
+    };
+  }
+  if (activitySummary.length > 2500) {
+    return {
+      ok: false,
+      field: "activitySummary",
+      error: "Keep your work summary under 2,500 characters.",
+    };
+  }
+
+  const keyTakeawayRaw = cleanOptional(input.keyTakeaway);
+  if (keyTakeawayRaw && keyTakeawayRaw.length > 300) {
+    return {
+      ok: false,
+      field: "keyTakeaway",
+      error: "Keep your key takeaway under 300 characters.",
+    };
+  }
+
+  const toolsUsed = normalizeToolsUsed(input.toolsUsed);
+
+  return {
+    ok: true,
+    data: {
+      activitySummary,
+      toolsUsed,
+      keyTakeaway: keyTakeawayRaw ?? null,
+    },
+  };
+}
+
+export function validateDiagramMeta(input: {
+  weekNumber: unknown;
+  diagramSource: unknown;
+  mimeType: unknown;
+  sizeBytes: unknown;
+}): ValidationResult<DiagramUploadMeta> {
+  const weekNum =
+    typeof input.weekNumber === "number"
+      ? input.weekNumber
+      : Number(input.weekNumber);
+
+  if (!Number.isInteger(weekNum) || weekNum < 1 || weekNum > SIWES_TOTAL_WEEKS) {
+    return {
+      ok: false,
+      field: "weekNumber",
+      error: "Choose a valid week from Week 1 to Week 16.",
+    };
+  }
+
+  const source = input.diagramSource;
+  if (source !== "upload" && source !== "sketchpad") {
+    return {
+      ok: false,
+      field: "diagramSource",
+      error: "Choose either upload or sketchpad as the diagram source.",
+    };
+  }
+
+  const mime = typeof input.mimeType === "string" ? input.mimeType.trim() : "";
+  if (
+    !ALLOWED_DIAGRAM_MIME_TYPES.includes(mime as DiagramMimeType)
+  ) {
+    return {
+      ok: false,
+      field: "file",
+      error: "Upload a PNG, JPEG, or WebP image file.",
+    };
+  }
+
+  const size = typeof input.sizeBytes === "number" ? input.sizeBytes : Number(input.sizeBytes);
+  if (!Number.isFinite(size) || size <= 0) {
+    return {
+      ok: false,
+      field: "file",
+      error: "The selected image file is empty.",
+    };
+  }
+  if (size > MAX_DIAGRAM_BYTES) {
+    return {
+      ok: false,
+      field: "file",
+      error: "Image size must be 2 MB or less after compression.",
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      weekNumber: weekNum,
+      diagramSource: source,
+      mimeType: mime as DiagramMimeType,
+      sizeBytes: size,
+    },
+  };
+}
+
+export function validateSearchVaultParams(input: {
+  q?: string | null;
+  week?: string | null;
+  tool?: string | null;
+  scope?: string | null;
+}): VaultSearchParams {
+  const q = typeof input.q === "string" ? input.q.trim().slice(0, 120) : "";
+  const tool =
+    typeof input.tool === "string" ? input.tool.trim().slice(0, 40) : "";
+
+  let weekNumber: number | null = null;
+  if (typeof input.week === "string" && input.week.trim()) {
+    const parsed = Number(input.week.trim());
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= SIWES_TOTAL_WEEKS) {
+      weekNumber = parsed;
+    }
+  }
+
+  const rawScope = typeof input.scope === "string" ? input.scope.trim() : "";
+  const scope: VaultFilterScope =
+    rawScope === "logged" || rawScope === "diagrams" ? rawScope : "all";
+
+  return { q, weekNumber, tool, scope };
 }

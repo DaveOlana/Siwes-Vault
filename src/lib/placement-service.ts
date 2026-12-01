@@ -48,6 +48,50 @@ export interface SerializedPlacement {
   weeks: SerializedWeek[];
 }
 
+export function serializeDaySlot(entry: {
+  id: string;
+  slotIndex: number;
+  dayNumber: number;
+  activityDate: Date;
+  weekdayName: string;
+  activitySummary: string | null;
+  toolsUsed: string[];
+  keyTakeaway: string | null;
+  loggedAt: Date | null;
+}): SerializedDaySlot {
+  return {
+    id: entry.id,
+    slotIndex: entry.slotIndex,
+    dayNumber: entry.dayNumber,
+    activityDate: formatUtcDateToIso(entry.activityDate),
+    weekdayName: entry.weekdayName,
+    activitySummary: entry.activitySummary,
+    toolsUsed: entry.toolsUsed,
+    keyTakeaway: entry.keyTakeaway,
+    loggedAt: entry.loggedAt ? entry.loggedAt.toISOString() : null,
+  };
+}
+
+export function serializeWeek(week: {
+  id: string;
+  weekNumber: number;
+  startDate: Date;
+  endDate: Date;
+  diagramUrl: string | null;
+  diagramSource: string | null;
+  entries: Parameters<typeof serializeDaySlot>[0][];
+}): SerializedWeek {
+  return {
+    id: week.id,
+    weekNumber: week.weekNumber,
+    startDate: formatUtcDateToIso(week.startDate),
+    endDate: formatUtcDateToIso(week.endDate),
+    diagramUrl: week.diagramUrl,
+    diagramSource: week.diagramSource,
+    entries: week.entries.map(serializeDaySlot),
+  };
+}
+
 export async function getActivePlacementWithSchedule(
   userId: string
 ): Promise<SerializedPlacement | null> {
@@ -70,30 +114,17 @@ export async function getActivePlacementWithSchedule(
 
   let loggedEntryCount = 0;
 
-  const weeks: SerializedWeek[] = placement.weeks.map((week) => ({
-    id: week.id,
-    weekNumber: week.weekNumber,
-    startDate: formatUtcDateToIso(week.startDate),
-    endDate: formatUtcDateToIso(week.endDate),
-    diagramUrl: week.diagramUrl,
-    diagramSource: week.diagramSource,
-    entries: week.entries.map((entry) => {
-      if (entry.loggedAt || (entry.activitySummary && entry.activitySummary.trim())) {
+  const weeks: SerializedWeek[] = placement.weeks.map((week) => {
+    for (const entry of week.entries) {
+      if (
+        entry.loggedAt ||
+        (entry.activitySummary && entry.activitySummary.trim())
+      ) {
         loggedEntryCount++;
       }
-      return {
-        id: entry.id,
-        slotIndex: entry.slotIndex,
-        dayNumber: entry.dayNumber,
-        activityDate: formatUtcDateToIso(entry.activityDate),
-        weekdayName: entry.weekdayName,
-        activitySummary: entry.activitySummary,
-        toolsUsed: entry.toolsUsed,
-        keyTakeaway: entry.keyTakeaway,
-        loggedAt: entry.loggedAt ? entry.loggedAt.toISOString() : null,
-      };
-    }),
-  }));
+    }
+    return serializeWeek(week);
+  });
 
   return {
     id: placement.id,

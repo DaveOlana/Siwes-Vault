@@ -1,6 +1,7 @@
 export const SIWES_TOTAL_WEEKS = 16;
 export const SIWES_DAYS_PER_WEEK = 6;
 export const SIWES_TOTAL_DAYS = SIWES_TOTAL_WEEKS * SIWES_DAYS_PER_WEEK; // 96
+export const LAGOS_TIMEZONE = "Africa/Lagos";
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const WEEKDAY_NAMES = [
@@ -159,4 +160,115 @@ export function generateSiwesSchedule(startIsoDate: string): SiwesWeekPlan[] {
   }
 
   return weeks;
+}
+
+const WAT_OFFSET_MS = 60 * 60 * 1000; // Africa/Lagos (WAT) is permanently UTC+1 with no DST.
+
+/**
+ * Return today's canonical calendar date (YYYY-MM-DD) in Africa/Lagos (WAT, UTC+1).
+ */
+export function getLagosTodayIso(now: Date = new Date()): string {
+  return formatUtcDateToIso(new Date(now.getTime() + WAT_OFFSET_MS));
+}
+
+/**
+ * Return true when slotIsoDate lies strictly ahead of todayIsoDate (OQ-07 future lock).
+ */
+export function isFutureSlotDate(
+  slotIsoDate: string,
+  todayIsoDate: string = getLagosTodayIso()
+): boolean {
+  return slotIsoDate > todayIsoDate;
+}
+
+export interface SchedulableDayRef {
+  id?: string;
+  weekNumber?: number;
+  dayNumber: number;
+  activityDate: string;
+}
+
+export interface SchedulableWeekRef<D extends SchedulableDayRef = SchedulableDayRef> {
+  weekNumber: number;
+  days?: D[];
+  entries?: D[];
+}
+
+/**
+ * Resolve the default active week and day slot for Africa/Lagos Today (OQ-07):
+ * - Before Start Date -> W1 Day 1
+ * - After Week 16 end -> W16 Day 6
+ * - On an exact Mon-Sat match -> that slot
+ * - On a Sunday inside the schedule -> Saturday of the active week (most recent slot < Today)
+ */
+export function resolveDefaultActiveSlot(
+  weeks: SchedulableWeekRef[],
+  todayIsoDate: string = getLagosTodayIso()
+): { weekNumber: number; dayNumber: number; entryId: string | null } {
+  const flatSlots: Array<{
+    weekNumber: number;
+    dayNumber: number;
+    activityDate: string;
+    entryId: string | null;
+  }> = [];
+
+  for (const week of weeks) {
+    const list = week.entries ?? week.days ?? [];
+    for (const item of list) {
+      flatSlots.push({
+        weekNumber: week.weekNumber,
+        dayNumber: item.dayNumber,
+        activityDate: item.activityDate,
+        entryId: item.id ?? null,
+      });
+    }
+  }
+
+  if (flatSlots.length === 0) {
+    return { weekNumber: 1, dayNumber: 1, entryId: null };
+  }
+
+  const first = flatSlots[0];
+  const last = flatSlots[flatSlots.length - 1];
+
+  if (todayIsoDate <= first.activityDate) {
+    return {
+      weekNumber: first.weekNumber,
+      dayNumber: first.dayNumber,
+      entryId: first.entryId,
+    };
+  }
+
+  if (todayIsoDate >= last.activityDate) {
+    return {
+      weekNumber: last.weekNumber,
+      dayNumber: last.dayNumber,
+      entryId: last.entryId,
+    };
+  }
+
+  const exact = flatSlots.find((s) => s.activityDate === todayIsoDate);
+  if (exact) {
+    return {
+      weekNumber: exact.weekNumber,
+      dayNumber: exact.dayNumber,
+      entryId: exact.entryId,
+    };
+  }
+
+  // Sunday inside the schedule range: pick the most recent working day before Today (Saturday).
+  let latestPast = first;
+  for (const slot of flatSlots) {
+    if (slot.activityDate < todayIsoDate) {
+      latestPast = slot;
+    } else {
+      break;
+    }
+  }
+
+  return {
+    weekNumber: latestPast.weekNumber,
+    dayNumber: latestPast.dayNumber,
+    entryId: latestPast.entryId,
+  };
 }

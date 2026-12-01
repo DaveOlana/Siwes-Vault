@@ -1,6 +1,6 @@
 # PROJECT — SIWES Vault (Intent and Durable Decisions)
 
-**Status:** `BUILD M1` authorized (2026-11-27) · M1 Gate (`OQ-01`–`OQ-06`) **APPROVED**
+**Status:** `BUILD M2` authorized (2026-11-30) · M1 Gate (`OQ-01`–`OQ-06`) & M2 Gate (`OQ-07`–`OQ-08`) **APPROVED**
 **Owner:** Dave Olana
 **Methodology:** AEOS v0.2 (`AGENTS.md`, `aeos/CORE_POLICY.md`, `aeos/BOOTSTRAP.md`)
 
@@ -78,12 +78,10 @@
 - **AD-07 (Start Date Mutability & Cardinality — `OQ-04` APPROVED):** `User 1:N Placement` in DB for future-proofing, `1:1` active placement in V1 UI. Lock Start Date once the first daily entry is logged (editable only while 0 entries exist).
 - **AD-08 (Auth.js Session & Recovery — `OQ-05` APPROVED):** Auth.js Credentials provider with `strategy: "jwt"` and `bcryptjs`; self-service forgot-password email flows deferred to V2.
 - **AD-09 (Repo & Env — `OQ-06` APPROVED):** `git init` authorized (no automatic commits); `SIWES_Portal_Proposal.pdf` copied into `docs/`; Neon dev `DATABASE_URL` and `AUTH_SECRET` to be provided by owner in local `.env` before DB runtime verification.
+- **AD-10 (Date Locking & Timezone — `OQ-07` APPROVED 2026-11-30):** Use `Africa/Lagos` (`WAT`) as the canonical timezone for Today. If Today falls on a Sunday, default the selected day to Saturday of the active week (or `W1 Day 1` if before Start Date; `W16 Day 6` if after Week 16 end). Lock all future dates ahead of Today so users can only log/edit Today and past days. Lock `startDate` in placement settings once the first entry is logged.
+- **AD-11 (Weekly Diagram Studio & Cloudinary — `OQ-08` APPROVED 2026-11-30):** Support both HTML5 `<canvas>` sketchpad drawing and image upload per week. Compress images client-side to max `2 MB` and `1600px` max dimension before uploading to Cloudinary. Automatically delete the previous Cloudinary asset via `diagramPublicId` whenever a user replaces or removes a weekly diagram. Document `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `.env.example` and handle missing `.env` keys gracefully with clear UI guidance.
 
-### Open Decisions & Prerequisites (Remaining for M2 / M3)
-- **OQ-07 — "Today" auto-selection & backfill/future-logging rules (M2):**
-  - *`PROPOSED`:* Default timezone assumption `Africa/Lagos` (`WAT`, `UTC+1`) or user browser local calendar date; if Today is a Sunday, select the most recent Saturday slot; if Today < Start Date, select `W1 Day 1`; if Today > Week 16 end, select `W16 Day 6`. Allow backfilling any past slot anytime (recording both `activity_date` and `logged_at`). Confirm whether future dates can be logged ahead or locked until their calendar date.
-- **OQ-08 — Weekly Diagram replacement & Cloudinary asset limits (M2):**
-  - *`PROPOSED`:* Client-side image compression/resize (e.g., max 2 MB / 1600px) + server-signed upload endpoint; store `diagramPublicId` alongside `diagramUrl` so replacing/deleting a diagram cleans up the old Cloudinary asset and preserves free-tier quota.
+### Open Decisions & Prerequisites (Remaining for M3)
 - **OQ-09 — Official Logbook layout & Report Builder export format (M3):**
   - Confirm whether the `@media print` A4 logbook should follow standard YABATECH/ITF weekly sheet conventions (e.g., 1 week per page or 2 weeks per page, weekly Industry Supervisor comment/stamp box + Institution Supervisor sign-off).
   - Confirm Final Report Builder export format(s): Copyable rich text / Markdown / Print-to-PDF / `.docx` download?

@@ -5,8 +5,11 @@ import {
   SIWES_TOTAL_WEEKS,
   formatDisplayDate,
   generateSiwesSchedule,
+  getLagosTodayIso,
+  isFutureSlotDate,
   isSundayIsoDate,
   parseIsoDateStrict,
+  resolveDefaultActiveSlot,
   validateStartDate,
 } from "./date-engine";
 
@@ -110,5 +113,46 @@ describe("SIWES 16-week Mon-Sat date engine", () => {
 
   it("formats display dates cleanly without timezone drift", () => {
     expect(formatDisplayDate("2026-11-30")).toBe("30 Nov 2026");
+  });
+
+  it("computes Africa/Lagos (WAT) Today accurately across UTC midnight boundaries", () => {
+    // 23:30 UTC on Dec 2 is already 00:30 WAT on Dec 3 in Africa/Lagos
+    const lagosDay = getLagosTodayIso(new Date("2026-12-02T23:30:00.000Z"));
+    expect(lagosDay).toBe("2026-12-03");
+    expect(isFutureSlotDate("2026-12-04", lagosDay)).toBe(true);
+    expect(isFutureSlotDate("2026-12-03", lagosDay)).toBe(false);
+    expect(isFutureSlotDate("2026-12-02", lagosDay)).toBe(false);
+  });
+
+  it("resolves active slot for Today, Sunday -> Saturday fallback, pre-start, and post-end (OQ-07)", () => {
+    const weeks = generateSiwesSchedule("2026-11-30"); // W1: Mon Nov 30 .. Sat Dec 5
+
+    // Before Start Date -> W1 Day 1
+    expect(resolveDefaultActiveSlot(weeks, "2026-11-28")).toEqual({
+      weekNumber: 1,
+      dayNumber: 1,
+      entryId: null,
+    });
+
+    // Exact working day -> Wed Dec 2 (W1 Day 3)
+    expect(resolveDefaultActiveSlot(weeks, "2026-12-02")).toEqual({
+      weekNumber: 1,
+      dayNumber: 3,
+      entryId: null,
+    });
+
+    // Sunday Dec 6 -> defaults to Saturday Dec 5 of active Week 1 (Day 6)
+    expect(resolveDefaultActiveSlot(weeks, "2026-12-06")).toEqual({
+      weekNumber: 1,
+      dayNumber: 6,
+      entryId: null,
+    });
+
+    // After Week 16 end -> W16 Day 6
+    expect(resolveDefaultActiveSlot(weeks, "2027-06-01")).toEqual({
+      weekNumber: 16,
+      dayNumber: 6,
+      entryId: null,
+    });
   });
 });

@@ -1,32 +1,64 @@
 "use client";
 
-import { useState } from "react";
-import { signOut } from "next-auth/react";
+import { useMemo, useState } from "react";
 import {
-  BookOpen,
   Calendar,
-  FileText,
+  CheckCircle2,
   Image as ImageIcon,
   Lock,
-  LogOut,
   Pencil,
-  Search,
-  Sparkles,
 } from "lucide-react";
-import { formatDisplayDate, validateStartDate } from "@/lib/date-engine";
-import type { SerializedPlacement } from "@/lib/placement-service";
+import {
+  formatDisplayDate,
+  isFutureSlotDate,
+  resolveDefaultActiveSlot,
+  validateStartDate,
+} from "@/lib/date-engine";
+import type {
+  SerializedDaySlot,
+  SerializedPlacement,
+  SerializedWeek,
+} from "@/lib/placement-service";
+import { AppHeader } from "./AppHeader";
+import { DailyEntryEditor } from "./DailyEntryEditor";
+import { WeeklyDiagramStudio } from "./WeeklyDiagramStudio";
 
 interface DashboardShellProps {
   initialPlacement: SerializedPlacement;
   userEmail: string;
+  lagosTodayIso: string;
+  cloudinaryConfigured: boolean;
+  initialWeekNumber?: number | null;
+  initialDayNumber?: number | null;
 }
 
 export function DashboardShell({
   initialPlacement,
   userEmail,
+  lagosTodayIso,
+  cloudinaryConfigured,
+  initialWeekNumber,
+  initialDayNumber,
 }: DashboardShellProps) {
+  const defaultSlot = useMemo(
+    () => resolveDefaultActiveSlot(initialPlacement.weeks, lagosTodayIso),
+    [initialPlacement.weeks, lagosTodayIso]
+  );
+
   const [placement, setPlacement] = useState(initialPlacement);
-  const [activeWeekNumber, setActiveWeekNumber] = useState(1);
+  const [activeWeekNumber, setActiveWeekNumber] = useState(
+    initialWeekNumber &&
+      initialWeekNumber >= 1 &&
+      initialWeekNumber <= initialPlacement.weeks.length
+      ? initialWeekNumber
+      : defaultSlot.weekNumber
+  );
+  const [activeDayNumber, setActiveDayNumber] = useState(
+    initialDayNumber && initialDayNumber >= 1 && initialDayNumber <= 6
+      ? initialDayNumber
+      : defaultSlot.dayNumber
+  );
+
   const [editingDate, setEditingDate] = useState(false);
   const [draftStartDate, setDraftStartDate] = useState(
     initialPlacement.startDate
@@ -38,10 +70,62 @@ export function DashboardShell({
     placement.weeks.find((w) => w.weekNumber === activeWeekNumber) ??
     placement.weeks[0];
 
+  const activeEntry =
+    activeWeek?.entries.find((e) => e.dayNumber === activeDayNumber) ??
+    activeWeek?.entries[0];
+
   const totalSlots = placement.weeks.reduce(
     (sum, w) => sum + w.entries.length,
     0
   );
+
+  function handleSelectWeek(weekNumber: number) {
+    setActiveWeekNumber(weekNumber);
+    const targetWeek = placement.weeks.find((w) => w.weekNumber === weekNumber);
+    if (!targetWeek) return;
+    // Prefer Today if inside this week; otherwise keep dayNumber or pick Day 1.
+    const todayInWeek = targetWeek.entries.find(
+      (e) => e.activityDate === lagosTodayIso
+    );
+    if (todayInWeek) {
+      setActiveDayNumber(todayInWeek.dayNumber);
+    } else if (
+      !targetWeek.entries.some((e) => e.dayNumber === activeDayNumber)
+    ) {
+      setActiveDayNumber(1);
+    }
+  }
+
+  function handleEntrySaved(
+    updatedEntry: SerializedDaySlot,
+    loggedEntryCount: number,
+    startDateLocked: boolean
+  ) {
+    setPlacement((prev) => ({
+      ...prev,
+      loggedEntryCount,
+      startDateLocked,
+      weeks: prev.weeks.map((week) =>
+        week.weekNumber !== activeWeek.weekNumber
+          ? week
+          : {
+              ...week,
+              entries: week.entries.map((entry) =>
+                entry.id === updatedEntry.id ? updatedEntry : entry
+              ),
+            }
+      ),
+    }));
+  }
+
+  function handleWeekUpdated(updatedWeek: SerializedWeek) {
+    setPlacement((prev) => ({
+      ...prev,
+      weeks: prev.weeks.map((week) =>
+        week.weekNumber === updatedWeek.weekNumber ? updatedWeek : week
+      ),
+    }));
+  }
 
   async function handleSaveStartDate(e: React.FormEvent) {
     e.preventDefault();
@@ -74,6 +158,12 @@ export function DashboardShell({
 
       setPlacement(data.placement);
       setDraftStartDate(data.placement.startDate);
+      const nextDefault = resolveDefaultActiveSlot(
+        data.placement.weeks,
+        lagosTodayIso
+      );
+      setActiveWeekNumber(nextDefault.weekNumber);
+      setActiveDayNumber(nextDefault.dayNumber);
       setEditingDate(false);
     } catch {
       setDateError("Network error while updating start date.");
@@ -84,64 +174,8 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Frosted Top Navigation */}
-      <header className="crystalline-header sticky top-0 z-30">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0071e3] text-white shadow-sm">
-              <BookOpen className="h-4 w-4" strokeWidth={2.2} />
-            </span>
-            <span className="font-semibold tracking-tight text-slate-900">
-              SIWES Vault
-            </span>
-          </div>
+      <AppHeader activeTab="logbook" userEmail={userEmail} />
 
-          <nav
-            aria-label="Primary sections"
-            className="hidden md:flex items-center gap-1 rounded-full bg-slate-100/90 p-1 border border-slate-200/70"
-          >
-            <span className="rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-slate-900 shadow-xs">
-              Logbook
-            </span>
-            <span
-              title="Available in Milestone M2"
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 cursor-default"
-            >
-              <Search className="h-3.5 w-3.5" />
-              Search & Vault
-              <span className="rounded-full bg-slate-200/70 px-1.5 py-0.5 text-[10px]">
-                M2
-              </span>
-            </span>
-            <span
-              title="Available in Milestone M3"
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 cursor-default"
-            >
-              <FileText className="h-3.5 w-3.5" />
-              Export Studio
-              <span className="rounded-full bg-slate-200/70 px-1.5 py-0.5 text-[10px]">
-                M3
-              </span>
-            </span>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-xs text-slate-500 truncate max-w-[180px]">
-              {userEmail}
-            </span>
-            <button
-              type="button"
-              onClick={() => signOut({ callbackUrl: "/login" })}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#0071e3]/20 transition"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Sign out</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {/* Placement Summary Glass Card */}
         <section className="crystalline-card rounded-3xl p-5 sm:p-7">
@@ -178,7 +212,7 @@ export function DashboardShell({
             </div>
           </div>
 
-          {/* Start Date Bar + Lock Policy (OQ-04) */}
+          {/* Start Date Bar + Lock Policy (OQ-07) */}
           <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
               <Calendar className="h-3.5 w-3.5 text-slate-400" />
@@ -195,6 +229,13 @@ export function DashboardShell({
                   {formatDisplayDate(
                     placement.weeks[placement.weeks.length - 1]?.endDate ?? ""
                   )}
+                </strong>
+              </span>
+              <span className="text-slate-300">·</span>
+              <span>
+                Today (WAT):{" "}
+                <strong className="font-mono text-slate-900">
+                  {formatDisplayDate(lagosTodayIso)}
                 </strong>
               </span>
             </div>
@@ -265,26 +306,45 @@ export function DashboardShell({
           <div className="flex gap-2 overflow-x-auto pb-2 snap-x">
             {placement.weeks.map((week) => {
               const isSelected = week.weekNumber === activeWeek.weekNumber;
+              const loggedInWeek = week.entries.filter(
+                (e) => Boolean(e.loggedAt || e.activitySummary?.trim())
+              ).length;
+
               return (
                 <button
                   key={week.id}
                   type="button"
-                  onClick={() => setActiveWeekNumber(week.weekNumber)}
+                  onClick={() => handleSelectWeek(week.weekNumber)}
                   className={`snap-start shrink-0 rounded-2xl px-3.5 py-2.5 text-left transition-all border ${
                     isSelected
                       ? "bg-[#0071e3] text-white border-[#0071e3] shadow-sm"
                       : "bg-white/85 text-slate-700 border-slate-200/80 hover:border-slate-300 hover:bg-white"
                   }`}
                 >
-                  <div className="text-xs font-semibold">
-                    W{week.weekNumber}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold">
+                      W{week.weekNumber}
+                    </span>
+                    <span
+                      className={`text-[10px] font-mono ${
+                        isSelected ? "text-white/85" : "text-slate-400"
+                      }`}
+                    >
+                      {loggedInWeek}/6
+                    </span>
                   </div>
                   <div
-                    className={`mt-0.5 font-mono text-[10px] ${
+                    className={`mt-0.5 flex items-center gap-1.5 font-mono text-[10px] ${
                       isSelected ? "text-white/80" : "text-slate-400"
                     }`}
                   >
-                    {formatDisplayDate(week.startDate).slice(0, 6)}
+                    <span>{formatDisplayDate(week.startDate).slice(0, 6)}</span>
+                    {week.diagramUrl && (
+                      <ImageIcon
+                        aria-label="Has weekly diagram"
+                        className="h-2.5 w-2.5"
+                      />
+                    )}
                   </div>
                 </button>
               );
@@ -292,8 +352,8 @@ export function DashboardShell({
           </div>
         </section>
 
-        {/* Active Week Mon-Sat Slots */}
-        {activeWeek && (
+        {/* Active Week Workspace: Mon-Sat Tabs + Editor + Diagram Studio */}
+        {activeWeek && activeEntry && (
           <section className="crystalline-card rounded-3xl p-5 sm:p-7 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
               <div>
@@ -305,57 +365,93 @@ export function DashboardShell({
                   {formatDisplayDate(activeWeek.endDate)}
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 self-start">
-                <Sparkles className="h-3.5 w-3.5 text-[#0071e3]" />
-                Daily logging unlocks in M2
-              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveWeekNumber(defaultSlot.weekNumber);
+                  setActiveDayNumber(defaultSlot.dayNumber);
+                }}
+                className="self-start rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
+              >
+                Jump to Active Day
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {activeWeek.entries.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:border-slate-300"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-900">
-                      Day {entry.dayNumber} · {entry.weekdayName}
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-400">
-                      #{entry.slotIndex}
-                    </span>
-                  </div>
-                  <p className="mt-1 font-mono text-xs text-[#0071e3]">
-                    {formatDisplayDate(entry.activityDate)}
-                  </p>
-                  <p className="mt-3 text-xs text-slate-400 leading-relaxed">
-                    {entry.activitySummary
-                      ? entry.activitySummary
-                      : "Slot ready — daily entry editor arrives in Milestone M2."}
-                  </p>
-                </div>
-              ))}
+            {/* Day 1-6 Selector Tabs */}
+            <div
+              role="tablist"
+              aria-label={`Week ${activeWeek.weekNumber} working days`}
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"
+            >
+              {activeWeek.entries.map((entry) => {
+                const isSelected = entry.dayNumber === activeEntry.dayNumber;
+                const isToday = entry.activityDate === lagosTodayIso;
+                const isLocked = isFutureSlotDate(
+                  entry.activityDate,
+                  lagosTodayIso
+                );
+                const isLogged = Boolean(
+                  entry.loggedAt || entry.activitySummary?.trim()
+                );
+
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActiveDayNumber(entry.dayNumber)}
+                    className={`rounded-2xl border p-3 text-left transition ${
+                      isSelected
+                        ? "border-[#0071e3] bg-[#0071e3]/8 ring-2 ring-[#0071e3]/20"
+                        : "border-slate-200/80 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs font-semibold text-slate-900">
+                        {entry.weekdayName.slice(0, 3)}
+                      </span>
+                      {isLocked ? (
+                        <Lock className="h-3 w-3 text-amber-600" />
+                      ) : isLogged ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      ) : isToday ? (
+                        <span className="h-2 w-2 rounded-full bg-[#0071e3]" />
+                      ) : null}
+                    </div>
+                    <p className="mt-1 font-mono text-[11px] text-slate-500">
+                      {formatDisplayDate(entry.activityDate).slice(0, 6)}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-slate-400">
+                      {isToday
+                        ? "Today"
+                        : isLocked
+                          ? "Locked"
+                          : isLogged
+                            ? "Logged"
+                            : "Open"}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Weekly Diagram Studio Preview (M2) */}
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-4 sm:p-5 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-500">
-                  <ImageIcon className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-medium text-slate-800">
-                    Week {activeWeek.weekNumber} Diagram / Attachment
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Upload a phone photo or sketch directly on the HTML5 canvas (Milestone M2).
-                  </p>
-                </div>
-              </div>
-              <span className="rounded-full bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-500 shrink-0">
-                M2
-              </span>
-            </div>
+            {/* Active Day Editor */}
+            <DailyEntryEditor
+              key={activeEntry.id}
+              entry={activeEntry}
+              weekNumber={activeWeek.weekNumber}
+              lagosTodayIso={lagosTodayIso}
+              onEntrySaved={handleEntrySaved}
+            />
+
+            {/* Weekly Diagram Studio */}
+            <WeeklyDiagramStudio
+              key={`${activeWeek.id}-${activeWeek.diagramUrl ?? "empty"}`}
+              week={activeWeek}
+              cloudinaryConfigured={cloudinaryConfigured}
+              onWeekUpdated={handleWeekUpdated}
+            />
           </section>
         )}
       </main>
