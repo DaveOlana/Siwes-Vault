@@ -12,9 +12,11 @@ import {
   serializeDaySlot,
   serializeWeek,
   type SerializedDaySlot,
+  type SerializedMonthlySummary,
   type SerializedWeek,
 } from "./placement-service";
 import { prisma } from "./prisma";
+import { getMonthlySummaryWindow } from "./report-builder";
 import type { DailyEntryPayload, DiagramSource } from "./validators";
 
 export type DailyEntrySaveResult =
@@ -199,5 +201,68 @@ export async function removeWeekDiagram(
   return {
     ok: true,
     week: serializeWeek(updated),
+  };
+}
+
+export type MonthlySummarySaveResult =
+  | { ok: true; monthlySummary: SerializedMonthlySummary }
+  | { ok: false; status: number; error: string };
+
+export async function saveMonthlySummary(
+  userId: string,
+  monthNumber: number,
+  summaryText: string
+): Promise<MonthlySummarySaveResult> {
+  const win = getMonthlySummaryWindow(monthNumber);
+  if (!win) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Choose a valid monthly summary (Month 1 to Month 4).",
+    };
+  }
+
+  const placement = await prisma.placement.findFirst({
+    where: { userId, isActive: true },
+    select: { id: true },
+  });
+
+  if (!placement) {
+    return {
+      ok: false,
+      status: 404,
+      error: "Complete placement setup first.",
+    };
+  }
+
+  const saved = await prisma.monthlySummary.upsert({
+    where: {
+      placementId_monthNumber: {
+        placementId: placement.id,
+        monthNumber: win.monthNumber,
+      },
+    },
+    create: {
+      placementId: placement.id,
+      monthNumber: win.monthNumber,
+      startWeek: win.startWeek,
+      endWeek: win.endWeek,
+      summaryText,
+    },
+    update: {
+      summaryText,
+    },
+  });
+
+  return {
+    ok: true,
+    monthlySummary: {
+      id: saved.id,
+      monthNumber: saved.monthNumber,
+      startWeek: saved.startWeek,
+      endWeek: saved.endWeek,
+      summaryText: saved.summaryText,
+      updatedAt: saved.updatedAt.toISOString(),
+    },
   };
 }

@@ -29,10 +29,20 @@ export interface SerializedWeek {
   entries: SerializedDaySlot[];
 }
 
+export interface SerializedMonthlySummary {
+  id: string;
+  monthNumber: number;
+  startWeek: number;
+  endWeek: number;
+  summaryText: string;
+  updatedAt: string;
+}
+
 export interface SerializedPlacement {
   id: string;
   studentName: string;
   matricNo: string;
+  placementListNo: string | null;
   department: string;
   companyName: string;
   industrySupervisorName: string;
@@ -46,6 +56,7 @@ export interface SerializedPlacement {
   loggedEntryCount: number;
   startDateLocked: boolean;
   weeks: SerializedWeek[];
+  monthlySummaries: SerializedMonthlySummary[];
 }
 
 export function serializeDaySlot(entry: {
@@ -107,6 +118,9 @@ export async function getActivePlacementWithSchedule(
           },
         },
       },
+      monthlySummaries: {
+        orderBy: { monthNumber: "asc" },
+      },
     },
   });
 
@@ -130,6 +144,7 @@ export async function getActivePlacementWithSchedule(
     id: placement.id,
     studentName: placement.studentName,
     matricNo: placement.matricNo,
+    placementListNo: placement.placementListNo,
     department: placement.department,
     companyName: placement.companyName,
     industrySupervisorName: placement.industrySupervisorName,
@@ -143,6 +158,14 @@ export async function getActivePlacementWithSchedule(
     loggedEntryCount,
     startDateLocked: loggedEntryCount > 0,
     weeks,
+    monthlySummaries: placement.monthlySummaries.map((m) => ({
+      id: m.id,
+      monthNumber: m.monthNumber,
+      startWeek: m.startWeek,
+      endWeek: m.endWeek,
+      summaryText: m.summaryText,
+      updatedAt: m.updatedAt.toISOString(),
+    })),
   };
 }
 
@@ -168,6 +191,7 @@ export async function createPlacementWithSchedule(
         userId,
         studentName: payload.studentName,
         matricNo: payload.matricNo,
+        placementListNo: payload.placementListNo ?? null,
         department: payload.department,
         companyName: payload.companyName,
         industrySupervisorName: payload.industrySupervisorName,

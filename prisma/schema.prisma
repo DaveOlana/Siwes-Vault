@@ -18,25 +18,27 @@ model User {
 }
 
 model Placement {
-  id                        String   @id @default(cuid())
+  id                        String           @id @default(cuid())
   userId                    String
-  user                      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   studentName               String
   matricNo                  String
+  placementListNo           String?
   department                String
   companyName               String
   industrySupervisorName    String
-  startDate                 DateTime @db.Date
+  startDate                 DateTime         @db.Date
   institutionName           String?
   levelOrProgramme          String?
   companyAddress            String?
   companySector             String?
   assignedUnit              String?
   institutionSupervisorName String?
-  isActive                  Boolean  @default(true)
+  isActive                  Boolean          @default(true)
   weeks                     Week[]
-  createdAt                 DateTime @default(now())
-  updatedAt                 DateTime @updatedAt
+  monthlySummaries          MonthlySummary[]
+  createdAt                 DateTime         @default(now())
+  updatedAt                 DateTime         @updatedAt
 
   @@index([userId])
 }
@@ -75,4 +77,18 @@ model DailyEntry {
 
   @@unique([weekId, dayNumber])
   @@index([activityDate])
+}
+
+model MonthlySummary {
+  id          String    @id @default(cuid())
+  placementId String
+  placement   Placement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  monthNumber Int
+  startWeek   Int
+  endWeek     Int
+  summaryText String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([placementId, monthNumber])
 }

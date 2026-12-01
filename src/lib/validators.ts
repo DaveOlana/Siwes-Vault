@@ -43,6 +43,7 @@ export interface RegisterPayload {
 export interface PlacementPayload {
   studentName: string;
   matricNo: string;
+  placementListNo?: string;
   department: string;
   companyName: string;
   industrySupervisorName: string;
@@ -53,6 +54,11 @@ export interface PlacementPayload {
   companySector?: string;
   assignedUnit?: string;
   institutionSupervisorName?: string;
+}
+
+export interface MonthlySummaryPayload {
+  monthNumber: number;
+  summaryText: string;
 }
 
 export type ValidationResult<T> =
@@ -153,6 +159,7 @@ export function validatePlacementInput(
     data: {
       studentName,
       matricNo,
+      placementListNo: cleanOptional(input.placementListNo),
       department,
       companyName,
       industrySupervisorName,
@@ -163,6 +170,50 @@ export function validatePlacementInput(
       companySector: cleanOptional(input.companySector),
       assignedUnit: cleanOptional(input.assignedUnit),
       institutionSupervisorName: cleanOptional(input.institutionSupervisorName),
+    },
+  };
+}
+
+export function validateMonthlySummaryInput(
+  monthNumberRaw: unknown,
+  input: Record<string, unknown>
+): ValidationResult<MonthlySummaryPayload> {
+  const monthNumber =
+    typeof monthNumberRaw === "number"
+      ? monthNumberRaw
+      : Number(monthNumberRaw);
+
+  if (!Number.isInteger(monthNumber) || monthNumber < 1 || monthNumber > 4) {
+    return {
+      ok: false,
+      field: "monthNumber",
+      error: "Choose a valid monthly summary (Month 1 to Month 4).",
+    };
+  }
+
+  const summaryText =
+    typeof input.summaryText === "string" ? input.summaryText.trim() : "";
+
+  if (!summaryText) {
+    return {
+      ok: false,
+      field: "summaryText",
+      error: "Write a monthly summary before saving.",
+    };
+  }
+  if (summaryText.length > 4000) {
+    return {
+      ok: false,
+      field: "summaryText",
+      error: "Keep the monthly summary under 4,000 characters.",
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      monthNumber,
+      summaryText,
     },
   };
 }

@@ -1,6 +1,6 @@
 # PROJECT — SIWES Vault (Intent and Durable Decisions)
 
-**Status:** `BUILD M2` authorized (2026-11-30) · M1 Gate (`OQ-01`–`OQ-06`) & M2 Gate (`OQ-07`–`OQ-08`) **APPROVED**
+**Status:** `BUILD M3` authorized (2026-12-01) · M1 (`OQ-01`–`OQ-06`), M2 (`OQ-07`–`OQ-08`) & M3 (`OQ-09`) **APPROVED**
 **Owner:** Dave Olana
 **Methodology:** AEOS v0.2 (`AGENTS.md`, `aeos/CORE_POLICY.md`, `aeos/BOOTSTRAP.md`)
 
@@ -80,11 +80,10 @@
 - **AD-09 (Repo & Env — `OQ-06` APPROVED):** `git init` authorized (no automatic commits); `SIWES_Portal_Proposal.pdf` copied into `docs/`; Neon dev `DATABASE_URL` and `AUTH_SECRET` to be provided by owner in local `.env` before DB runtime verification.
 - **AD-10 (Date Locking & Timezone — `OQ-07` APPROVED 2026-11-30):** Use `Africa/Lagos` (`WAT`) as the canonical timezone for Today. If Today falls on a Sunday, default the selected day to Saturday of the active week (or `W1 Day 1` if before Start Date; `W16 Day 6` if after Week 16 end). Lock all future dates ahead of Today so users can only log/edit Today and past days. Lock `startDate` in placement settings once the first entry is logged.
 - **AD-11 (Weekly Diagram Studio & Cloudinary — `OQ-08` APPROVED 2026-11-30):** Support both HTML5 `<canvas>` sketchpad drawing and image upload per week. Compress images client-side to max `2 MB` and `1600px` max dimension before uploading to Cloudinary. Automatically delete the previous Cloudinary asset via `diagramPublicId` whenever a user replaces or removes a weekly diagram. Document `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `.env.example` and handle missing `.env` keys gracefully with clear UI guidance.
+- **AD-12 (Official YABATECH Logbook Print Layout & Report Formats — `OQ-09` APPROVED 2026-12-01):** Model the `@media print` A4 Official Logbook PDF directly on the physical YABATECH S.I.W.E.S Training Logbook pages supplied by the owner: (1) Student & Placement Cover Sheet (`PHOTO`, `MATRIC NO`, optional `PLACEMENT LIST NO`); (2) per week `W1`–`W16`, a **Weekly Progress Chart** (`MON.`–`SAT.`, `Week Ending` date, `DAY` / `DESCRIPTION OF WORK`) followed immediately by a **For Sketches, Diagrams and Graphs** sheet (`WEEK NO`, embedded diagram or printable drawing area, Student Signature/Date, Industry-Based Supervisor Comments + Name & Signature + Stamp box); and (3) a **Monthly Summary of Work Experience** sheet after every 5 weeks (`W5`, `W10`, `W15`, plus optional closing `W16` summary) with editable/auto-drafted summary text and Visiting/Institution Supervisor sign-off lines. Export the Final Report Builder (Chapters 2–4) as live preview, copyable Markdown/Plain Text, `.md` download, and `@media print` A4 PDF.
 
-### Open Decisions & Prerequisites (Remaining for M3)
-- **OQ-09 — Official Logbook layout & Report Builder export format (M3):**
-  - Confirm whether the `@media print` A4 logbook should follow standard YABATECH/ITF weekly sheet conventions (e.g., 1 week per page or 2 weeks per page, weekly Industry Supervisor comment/stamp box + Institution Supervisor sign-off).
-  - Confirm Final Report Builder export format(s): Copyable rich text / Markdown / Print-to-PDF / `.docx` download?
+### Open Decisions & Prerequisites (Remaining for V1)
+- None — all M1–M3 V1 product gates (`OQ-01`–`OQ-09`) are approved.
 
 ---
 

@@ -5,13 +5,13 @@ import { signOut } from "next-auth/react";
 import { BookOpen, FileText, LogOut, Search } from "lucide-react";
 
 interface AppHeaderProps {
-  activeTab: "logbook" | "vault";
+  activeTab: "logbook" | "vault" | "export";
   userEmail: string;
 }
 
 export function AppHeader({ activeTab, userEmail }: AppHeaderProps) {
   return (
-    <header className="crystalline-header sticky top-0 z-30">
+    <header className="crystalline-header sticky top-0 z-30 no-print">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 py-2.5 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-3">
         <Link href="/dashboard" className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0071e3] text-white shadow-sm">
@@ -28,7 +28,7 @@ export function AppHeader({ activeTab, userEmail }: AppHeaderProps) {
         >
           <Link
             href="/dashboard"
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
               activeTab === "logbook"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -40,7 +40,7 @@ export function AppHeader({ activeTab, userEmail }: AppHeaderProps) {
 
           <Link
             href="/vault"
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
               activeTab === "vault"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -50,16 +50,17 @@ export function AppHeader({ activeTab, userEmail }: AppHeaderProps) {
             <span>Search &amp; Vault</span>
           </Link>
 
-          <span
-            title="Available in Milestone M3"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 cursor-default"
+          <Link
+            href="/export"
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+              activeTab === "export"
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Export Studio</span>
-            <span className="rounded-full bg-slate-200/70 px-1.5 py-0.5 text-[10px]">
-              M3
-            </span>
-          </span>
+          </Link>
         </nav>
 
         <div className="order-2 sm:order-3 flex items-center gap-3">

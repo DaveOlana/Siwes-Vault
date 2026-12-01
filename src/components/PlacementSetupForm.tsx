@@ -29,6 +29,7 @@ export function PlacementSetupForm({
 
   const [studentName, setStudentName] = useState(defaultStudentName);
   const [matricNo, setMatricNo] = useState("");
+  const [placementListNo, setPlacementListNo] = useState("");
   const [department, setDepartment] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [industrySupervisorName, setIndustrySupervisorName] = useState("");
@@ -80,6 +81,7 @@ export function PlacementSetupForm({
         body: JSON.stringify({
           studentName,
           matricNo,
+          placementListNo,
           department,
           companyName,
           industrySupervisorName,
@@ -374,7 +376,24 @@ export function PlacementSetupForm({
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
+              <label
+                htmlFor="placementListNo"
+                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
+              >
+                Placement List No. (Optional)
+              </label>
+              <input
+                id="placementListNo"
+                type="text"
+                value={placementListNo}
+                onChange={(e) => setPlacementListNo(e.target.value)}
+                placeholder="e.g. 1769"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+              />
+            </div>
+
+            <div>
               <label
                 htmlFor="institutionSupervisorName"
                 className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"

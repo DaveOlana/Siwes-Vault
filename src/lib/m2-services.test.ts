@@ -34,6 +34,7 @@ function makeSamplePlacement(): SerializedPlacement {
     id: "place_1",
     studentName: "Adebayo Timileyin",
     matricNo: "F/ND/24/3210287",
+    placementListNo: "1769",
     department: "Computer Science",
     companyName: "Interswitch",
     industrySupervisorName: "Engr. Tunde",
@@ -46,6 +47,7 @@ function makeSamplePlacement(): SerializedPlacement {
     institutionSupervisorName: null,
     loggedEntryCount: 2,
     startDateLocked: true,
+    monthlySummaries: [],
     weeks: [
       {
         id: "w1",
@@ -238,6 +240,7 @@ describe("M2 logbook-service (OQ-07 & OQ-08)", () => {
       userId: "u1",
       studentName: "Test",
       matricNo: "F/ND/24/01",
+      placementListNo: null,
       department: "CS",
       companyName: "Co",
       industrySupervisorName: "Sup",
@@ -249,6 +252,7 @@ describe("M2 logbook-service (OQ-07 & OQ-08)", () => {
       assignedUnit: null,
       institutionSupervisorName: null,
       isActive: true,
+      monthlySummaries: [],
       weeks: [
         {
           id: "w1",
