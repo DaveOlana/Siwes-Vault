@@ -1,40 +1,142 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   DESIGN SYSTEM TOKENS (DESIGN_PRINCIPLES.md §3 & §23)
+   Hierarchy: Tier 1 Primitives -> Tier 2 Semantics -> Tier 3 Components
+   ========================================================================== */
 :root {
-  --surface-canvas: #f5f6f8;
-  --surface-card: rgba(255, 255, 255, 0.88);
-  --surface-elevated: #ffffff;
-  --ink-primary: #111827;
-  --ink-secondary: #4b5563;
-  --ink-muted: #6b7280;
-  --hairline: rgba(15, 23, 42, 0.08);
-  --accent: #0071e3;
-  --accent-hover: #0062c4;
+  /* Tier 1 — Primitive Tokens (Apple-Minimalist Neutral + Precision Blue) */
+  --primitive-white: #ffffff;
+  --primitive-canvas: #f5f5f7;
+  --primitive-subtle: #fafafa;
+  --primitive-input: #f2f2f5;
+  --primitive-ink-900: #1d1d1f;
+  --primitive-ink-700: #424245;
+  --primitive-ink-500: #6e6e73;
+  --primitive-line-soft: rgba(0, 0, 0, 0.08);
+  --primitive-line-strong: rgba(0, 0, 0, 0.14);
+
+  --primitive-blue-50: #edf5ff;
+  --primitive-blue-600: #0071e3;
+  --primitive-blue-700: #005bb8;
+
+  --primitive-green-50: #ecfdf5;
+  --primitive-green-200: #a7f3d0;
+  --primitive-green-700: #047857;
+
+  --primitive-amber-50: #fffbeb;
+  --primitive-amber-200: #fde68a;
+  --primitive-amber-800: #92400e;
+
+  --primitive-red-50: #fef2f2;
+  --primitive-red-200: #fecaca;
+  --primitive-red-700: #b91c1c;
+
+  --primitive-radius-sm: 6px;
+  --primitive-radius-md: 10px;
+  --primitive-radius-lg: 14px;
+  --primitive-duration-fast: 150ms;
+
+  /* Tier 2 — Semantic Tokens */
+  --color-background: var(--primitive-canvas);
+  --color-surface: var(--primitive-white);
+  --color-surface-subtle: var(--primitive-subtle);
+  --color-input-bg: var(--primitive-input);
+  --color-text-primary: var(--primitive-ink-900);
+  --color-text-secondary: var(--primitive-ink-700);
+  --color-text-muted: var(--primitive-ink-500);
+  --color-border: var(--primitive-line-soft);
+  --color-border-strong: var(--primitive-line-strong);
+
+  --color-primary: var(--primitive-blue-600);
+  --color-primary-hover: var(--primitive-blue-700);
+  --color-primary-tint: var(--primitive-blue-50);
+
+  --color-success-bg: var(--primitive-green-50);
+  --color-success-border: var(--primitive-green-200);
+  --color-success-text: var(--primitive-green-700);
+
+  --color-warning-bg: var(--primitive-amber-50);
+  --color-warning-border: var(--primitive-amber-200);
+  --color-warning-text: var(--primitive-amber-800);
+
+  --color-danger-bg: var(--primitive-red-50);
+  --color-danger-border: var(--primitive-red-200);
+  --color-danger-text: var(--primitive-red-700);
+
+  --focus-ring-color: rgba(0, 113, 227, 0.22);
+
+  /* Tier 3 — Component Tokens */
+  --surface-panel-radius: var(--primitive-radius-lg);
+  --control-radius: var(--primitive-radius-md);
+  --badge-radius: var(--primitive-radius-sm);
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.025);
+  --header-height: 56px;
 }
 
 body {
-  background-color: var(--surface-canvas);
-  color: var(--ink-primary);
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.crystalline-card {
-  background: var(--surface-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--hairline);
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 12px 32px rgba(15, 23, 42, 0.04);
+/* Accessible keyboard focus indicator (WCAG 2.2 AA) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
-.crystalline-header {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-bottom: 1px solid var(--hairline);
+/* Restrained surface, soft-fill input & header components */
+.surface-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--surface-panel-radius);
+  box-shadow: var(--shadow-subtle);
+}
+
+.field-input {
+  width: 100%;
+  background-color: var(--color-input-bg);
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  color: var(--color-text-primary);
+  transition: background-color var(--primitive-duration-fast) ease,
+    border-color var(--primitive-duration-fast) ease,
+    box-shadow var(--primitive-duration-fast) ease;
+}
+
+.field-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.field-input:hover:not(:disabled) {
+  background-color: #ececf0;
+}
+
+.field-input:focus {
+  background-color: var(--color-surface);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--focus-ring-color);
+  outline: none;
+}
+
+.app-header-bar {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Respect user reduced-motion preference (§10.6 & §23.3) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @page {

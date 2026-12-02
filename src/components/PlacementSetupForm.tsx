@@ -22,6 +22,11 @@ interface PlacementSetupFormProps {
   defaultStudentName: string;
 }
 
+const INPUT_CLASS = "field-input min-h-[42px] px-3.5 py-2 text-sm";
+
+const LABEL_CLASS =
+  "block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5";
+
 export function PlacementSetupForm({
   defaultStudentName,
 }: PlacementSetupFormProps) {
@@ -35,7 +40,7 @@ export function PlacementSetupForm({
   const [industrySupervisorName, setIndustrySupervisorName] = useState("");
   const [startDate, setStartDate] = useState("");
 
-  // Optional M3-ready fields (OQ-03)
+  // Optional M3-ready fields (OQ-03 & OQ-09)
   const [showOptional, setShowOptional] = useState(false);
   const [institutionName, setInstitutionName] = useState("");
   const [levelOrProgramme, setLevelOrProgramme] = useState("");
@@ -105,37 +110,37 @@ export function PlacementSetupForm({
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Network error while saving your placement. Please try again.");
+      setError("Network error while saving your placement. Try again.");
       setSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-5">
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50/90 px-4 py-3 text-sm text-red-700"
+          className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-xs font-medium text-[var(--color-danger-text)]"
         >
           {error}
         </div>
       )}
 
       {/* Core Placement Details */}
-      <div className="crystalline-card rounded-3xl p-6 sm:p-8 space-y-5">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-          <UserCheck className="h-4.5 w-4.5 text-[#0071e3]" />
-          <h2 className="text-base font-semibold tracking-tight text-slate-900">
-            Student & Placement Details
+      <div className="surface-panel p-5 sm:p-7 space-y-5">
+        <div className="flex items-center gap-2 pb-3 border-b border-[var(--color-border)]">
+          <UserCheck
+            className="h-4 w-4 text-[var(--color-primary)]"
+            strokeWidth={1.75}
+          />
+          <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+            Required Placement Details
           </h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label
-              htmlFor="studentName"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-            >
+            <label htmlFor="studentName" className={LABEL_CLASS}>
               Student Full Name *
             </label>
             <input
@@ -145,15 +150,12 @@ export function PlacementSetupForm({
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
               placeholder="e.g. Chukwudi Ozioma Gospel"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+              className={INPUT_CLASS}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="matricNo"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-            >
+            <label htmlFor="matricNo" className={LABEL_CLASS}>
               Matriculation Number *
             </label>
             <input
@@ -163,15 +165,12 @@ export function PlacementSetupForm({
               value={matricNo}
               onChange={(e) => setMatricNo(e.target.value)}
               placeholder="e.g. F/ND/24/3210044"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+              className={`${INPUT_CLASS} font-mono`}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="department"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-            >
+            <label htmlFor="department" className={LABEL_CLASS}>
               Department *
             </label>
             <input
@@ -181,15 +180,12 @@ export function PlacementSetupForm({
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               placeholder="e.g. Computer Science"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+              className={INPUT_CLASS}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="companyName"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-            >
+            <label htmlFor="companyName" className={LABEL_CLASS}>
               Company / Organization *
             </label>
             <input
@@ -199,15 +195,12 @@ export function PlacementSetupForm({
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder="e.g. Interswitch Group"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+              className={INPUT_CLASS}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="industrySupervisorName"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-            >
+            <label htmlFor="industrySupervisorName" className={LABEL_CLASS}>
               Industry Supervisor *
             </label>
             <input
@@ -217,45 +210,48 @@ export function PlacementSetupForm({
               value={industrySupervisorName}
               onChange={(e) => setIndustrySupervisorName(e.target.value)}
               placeholder="e.g. Engr. Tunde Bakare"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+              className={INPUT_CLASS}
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label
-              htmlFor="startDate"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-            >
-              SIWES Start Date (Mon–Sat) *
+            <label htmlFor="startDate" className={LABEL_CLASS}>
+              SIWES Start Date (Monday–Saturday) *
             </label>
             <div className="relative">
-              <Calendar className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Calendar
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-text-muted)]"
+                strokeWidth={1.75}
+              />
               <input
                 id="startDate"
                 type="date"
                 required
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                className={`${INPUT_CLASS} pl-10 font-mono`}
               />
             </div>
 
             {dateValidation && !dateValidation.ok && (
-              <p className="mt-2 text-xs font-medium text-red-600">
+              <p className="mt-2 text-xs font-medium text-[var(--color-danger-text)]">
                 {dateValidation.error}
               </p>
             )}
 
             {schedulePreview && (
-              <div className="mt-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900 flex items-start gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="mt-3 rounded-lg border border-[var(--color-success-border)] bg-[var(--color-success-bg)] px-3.5 py-2.5 text-xs text-[var(--color-success-text)] flex items-start gap-2.5">
+                <CheckCircle2
+                  className="h-4 w-4 shrink-0 mt-0.5"
+                  strokeWidth={1.75}
+                />
                 <div>
                   <p className="font-medium">
                     16 weeks · 96 working days ({formatDisplayDate(schedulePreview.firstDay)} →{" "}
                     {formatDisplayDate(schedulePreview.lastDay)})
                   </p>
-                  <p className="mt-0.5 text-emerald-700">
-                    Week 1 rolling pattern: {schedulePreview.w1Days} (Sundays skipped automatically)
+                  <p className="mt-0.5 opacity-90">
+                    Week 1 pattern: {schedulePreview.w1Days} (Sundays skipped automatically)
                   </p>
                 </div>
               </div>
@@ -265,37 +261,42 @@ export function PlacementSetupForm({
       </div>
 
       {/* Optional M3 Report & Institution Profile */}
-      <div className="crystalline-card rounded-3xl overflow-hidden">
+      <div className="surface-panel overflow-hidden">
         <button
           type="button"
+          aria-expanded={showOptional}
           onClick={() => setShowOptional((prev) => !prev)}
-          className="w-full px-6 py-4 sm:px-8 flex items-center justify-between text-left hover:bg-slate-50/60 transition-colors"
+          className="w-full min-h-[48px] px-5 py-3.5 sm:px-7 flex items-center justify-between text-left hover:bg-[var(--color-surface-subtle)] transition-colors duration-150"
         >
-          <div className="flex items-center gap-2.5">
-            <Building2 className="h-4.5 w-4.5 text-slate-500" />
-            <div>
-              <span className="text-sm font-medium text-slate-900">
-                Organization Profile & Institution Details
-              </span>
-              <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
-                Optional · Used in Final Report
-              </span>
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Building2
+              className="h-4 w-4 text-[var(--color-text-muted)]"
+              strokeWidth={1.75}
+            />
+            <span className="text-sm font-medium text-[var(--color-text-primary)]">
+              Organization Profile &amp; Institution Details
+            </span>
+            <span className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-muted)]">
+              Optional · Used in Final Report
+            </span>
           </div>
           {showOptional ? (
-            <ChevronUp className="h-4 w-4 text-slate-400" />
+            <ChevronUp
+              className="h-4 w-4 text-[var(--color-text-muted)] shrink-0"
+              strokeWidth={1.75}
+            />
           ) : (
-            <ChevronDown className="h-4 w-4 text-slate-400" />
+            <ChevronDown
+              className="h-4 w-4 text-[var(--color-text-muted)] shrink-0"
+              strokeWidth={1.75}
+            />
           )}
         </button>
 
         {showOptional && (
-          <div className="px-6 pb-6 sm:px-8 sm:pb-8 pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="px-5 pb-6 sm:px-7 sm:pb-7 pt-4 border-t border-[var(--color-border)] grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label
-                htmlFor="institutionName"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-              >
+              <label htmlFor="institutionName" className={LABEL_CLASS}>
                 Institution Name
               </label>
               <input
@@ -304,15 +305,12 @@ export function PlacementSetupForm({
                 value={institutionName}
                 onChange={(e) => setInstitutionName(e.target.value)}
                 placeholder="e.g. Yaba College of Technology"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label
-                htmlFor="levelOrProgramme"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-              >
+              <label htmlFor="levelOrProgramme" className={LABEL_CLASS}>
                 Level / Programme
               </label>
               <input
@@ -321,15 +319,12 @@ export function PlacementSetupForm({
                 value={levelOrProgramme}
                 onChange={(e) => setLevelOrProgramme(e.target.value)}
                 placeholder="e.g. ND II / 300 Level"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label
-                htmlFor="companySector"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-              >
+              <label htmlFor="companySector" className={LABEL_CLASS}>
                 Industry Sector
               </label>
               <input
@@ -338,15 +333,12 @@ export function PlacementSetupForm({
                 value={companySector}
                 onChange={(e) => setCompanySector(e.target.value)}
                 placeholder="e.g. FinTech / Software Engineering"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label
-                htmlFor="assignedUnit"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-              >
+              <label htmlFor="assignedUnit" className={LABEL_CLASS}>
                 Assigned Unit / Team
               </label>
               <input
@@ -355,15 +347,12 @@ export function PlacementSetupForm({
                 value={assignedUnit}
                 onChange={(e) => setAssignedUnit(e.target.value)}
                 placeholder="e.g. Core Infrastructure"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label
-                htmlFor="companyAddress"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-              >
+              <label htmlFor="companyAddress" className={LABEL_CLASS}>
                 Company Address
               </label>
               <input
@@ -372,16 +361,13 @@ export function PlacementSetupForm({
                 value={companyAddress}
                 onChange={(e) => setCompanyAddress(e.target.value)}
                 placeholder="e.g. 1648C Oko Awo Street, Victoria Island, Lagos"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label
-                htmlFor="placementListNo"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-              >
-                Placement List No. (Optional)
+              <label htmlFor="placementListNo" className={LABEL_CLASS}>
+                Placement List No.
               </label>
               <input
                 id="placementListNo"
@@ -389,15 +375,12 @@ export function PlacementSetupForm({
                 value={placementListNo}
                 onChange={(e) => setPlacementListNo(e.target.value)}
                 placeholder="e.g. 1769"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                className={`${INPUT_CLASS} font-mono`}
               />
             </div>
 
             <div>
-              <label
-                htmlFor="institutionSupervisorName"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-              >
+              <label htmlFor="institutionSupervisorName" className={LABEL_CLASS}>
                 Institution Supervisor Name
               </label>
               <input
@@ -406,7 +389,7 @@ export function PlacementSetupForm({
                 value={institutionSupervisorName}
                 onChange={(e) => setInstitutionSupervisorName(e.target.value)}
                 placeholder="e.g. Dr. K. Adeyemi"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
@@ -416,17 +399,17 @@ export function PlacementSetupForm({
       <button
         type="submit"
         disabled={submitting || (dateValidation !== null && !dateValidation.ok)}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0071e3] px-6 py-3.5 text-sm font-medium text-white shadow-sm hover:bg-[#0062c4] disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-4 focus:ring-[#0071e3]/20 transition"
+        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-6 py-3 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-150"
       >
         {submitting ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
             <span>Generating 16-week logbook...</span>
           </>
         ) : (
           <>
             <span>Generate My 16-Week Logbook</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </>
         )}
       </button>

@@ -42,7 +42,6 @@ function formatShortTime(isoTimestamp: string | null): string {
 
 export function DailyEntryEditor({
   entry,
-  weekNumber,
   lagosTodayIso,
   onEntrySaved,
 }: DailyEntryEditorProps) {
@@ -197,56 +196,49 @@ export function DailyEntryEditor({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-6 space-y-4">
-      {/* Slot Header & Status */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+    <div className="space-y-5">
+      {/* Slot Header & Live Save Status */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Week {weekNumber} · Day {entry.dayNumber} · Slot #{entry.slotIndex}
-            </span>
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">
+            Day {entry.dayNumber} of 6
             {isToday && (
-              <span className="inline-flex items-center rounded-full bg-[#0071e3]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0071e3]">
-                Today (WAT)
+              <span className="ml-2 text-[var(--color-primary)] font-semibold">
+                · Today
               </span>
             )}
-            {isFutureLocked && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
-                <Lock className="h-3 w-3" />
-                Future Date Locked
-              </span>
-            )}
-          </div>
-          <h3 className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
+          </p>
+          <h3 className="mt-0.5 text-lg font-semibold tracking-tight text-[var(--color-text-primary)]">
             {entry.weekdayName}, {formatDisplayDate(entry.activityDate)}
           </h3>
         </div>
 
-        {/* Live Save Indicator */}
         {!isFutureLocked && (
-          <div className="flex items-center gap-2 text-xs">
+          <div aria-live="polite" className="flex items-center text-xs">
             {saveState === "saving" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 font-medium text-[#0071e3]">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Saving...
+              <span className="inline-flex items-center gap-1.5 text-[var(--color-primary)] font-medium">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
+                <span>Saving...</span>
               </span>
             )}
             {saveState === "saved" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 font-medium text-emerald-700">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Saved{lastSavedAt ? ` at ${formatShortTime(lastSavedAt)}` : ""}
+              <span className="inline-flex items-center gap-1.5 text-[var(--color-success-text)] font-medium">
+                <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.85} />
+                <span>
+                  Saved{lastSavedAt ? ` at ${formatShortTime(lastSavedAt)}` : ""}
+                </span>
               </span>
             )}
             {saveState === "dirty" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 font-medium text-amber-700">
-                <Clock className="h-3.5 w-3.5" />
-                Unsaved changes
+              <span className="inline-flex items-center gap-1.5 text-[var(--color-text-muted)] font-medium">
+                <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Unsaved changes</span>
               </span>
             )}
             {saveState === "error" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 font-medium text-red-700">
-                <AlertCircle className="h-3.5 w-3.5" />
-                Save failed
+              <span className="inline-flex items-center gap-1.5 text-[var(--color-danger-text)] font-medium">
+                <AlertCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Save failed</span>
               </span>
             )}
           </div>
@@ -254,14 +246,17 @@ export function DailyEntryEditor({
       </div>
 
       {isFutureLocked ? (
-        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-sm text-amber-900 flex items-start gap-3">
-          <Lock className="h-4.5 w-4.5 text-amber-700 shrink-0 mt-0.5" />
+        <div className="rounded-xl bg-[var(--color-input-bg)] p-5 text-sm text-[var(--color-text-secondary)] flex items-start gap-3">
+          <Lock
+            className="h-4 w-4 shrink-0 mt-0.5 text-[var(--color-text-muted)]"
+            strokeWidth={1.75}
+          />
           <div>
-            <p className="font-medium">
-              You cannot log future dates yet.
+            <p className="font-medium text-[var(--color-text-primary)]">
+              This date is locked until {formatDisplayDate(entry.activityDate)}.
             </p>
-            <p className="mt-0.5 text-xs text-amber-800">
-              This slot opens on {formatDisplayDate(entry.activityDate)} (Africa/Lagos time). Select Today or an earlier day to log work.
+            <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+              Select Today or an earlier working day to log your activity.
             </p>
           </div>
         </div>
@@ -280,7 +275,7 @@ export function DailyEntryEditor({
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700 flex items-center justify-between gap-3"
+              className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--color-danger-text)] flex items-center justify-between gap-3"
             >
               <span>{errorMessage}</span>
               <button
@@ -301,13 +296,13 @@ export function DailyEntryEditor({
           <div>
             <label
               htmlFor="activitySummary"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
+              className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5"
             >
               Work Summary *
             </label>
             <textarea
               id="activitySummary"
-              rows={4}
+              rows={5}
               value={summary}
               onChange={(e) => {
                 const next = e.target.value;
@@ -320,102 +315,104 @@ export function DailyEntryEditor({
                 });
               }}
               placeholder="Write what you worked on today, tasks completed, or systems observed..."
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+              className="field-input px-3.5 py-3 text-sm leading-relaxed"
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="toolsInput"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-            >
-              Tools &amp; Skills Used (Optional)
-            </label>
-
-            {toolsUsed.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mb-2">
-                {toolsUsed.map((tool) => (
-                  <span
-                    key={tool}
-                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
-                  >
-                    <span>{tool}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeToolTag(tool)}
-                      aria-label={`Remove ${tool}`}
-                      className="text-slate-400 hover:text-slate-700"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className="flex gap-2">
-              <input
-                id="toolsInput"
-                type="text"
-                value={toolDraft}
-                onChange={(e) => setToolDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === ",") {
-                    e.preventDefault();
-                    addToolTag(toolDraft);
-                  }
-                }}
-                placeholder="Type a tool (e.g. PostgreSQL, Multimeter) and press Enter"
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
-              />
-              <button
-                type="button"
-                onClick={() => addToolTag(toolDraft)}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="toolsInput"
+                className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5"
               >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add</span>
-              </button>
+                Tools &amp; Skills Used
+              </label>
+
+              <div className="flex gap-2">
+                <input
+                  id="toolsInput"
+                  type="text"
+                  value={toolDraft}
+                  onChange={(e) => setToolDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === ",") {
+                      e.preventDefault();
+                      addToolTag(toolDraft);
+                    }
+                  }}
+                  placeholder="e.g. PostgreSQL, Multimeter"
+                  className="field-input flex-1 min-h-[42px] px-3.5 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => addToolTag(toolDraft)}
+                  className="inline-flex items-center gap-1 min-h-[42px] rounded-[10px] bg-[var(--color-input-bg)] px-3.5 py-2 text-xs font-medium text-[var(--color-text-primary)] hover:bg-[#e8e8ed] transition-colors duration-150"
+                >
+                  <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>Add</span>
+                </button>
+              </div>
+
+              {toolsUsed.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {toolsUsed.map((tool) => (
+                    <span
+                      key={tool}
+                      className="inline-flex items-center gap-1 min-h-[26px] rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-text-primary)]"
+                    >
+                      <span>{tool}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeToolTag(tool)}
+                        aria-label={`Remove ${tool}`}
+                        className="inline-flex h-4 w-4 items-center justify-center rounded text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                      >
+                        <X className="h-3 w-3" strokeWidth={1.75} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="keyTakeaway"
+                className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5"
+              >
+                Key Takeaway
+              </label>
+              <input
+                id="keyTakeaway"
+                type="text"
+                maxLength={300}
+                value={takeaway}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setTakeaway(next);
+                  scheduleAutosave({
+                    entryId: entry.id,
+                    summary,
+                    toolsUsed,
+                    takeaway: next,
+                  });
+                }}
+                placeholder="One key lesson from today..."
+                className="field-input min-h-[42px] px-3.5 py-2 text-sm"
+              />
             </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="keyTakeaway"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
-            >
-              Key Takeaway (Optional)
-            </label>
-            <input
-              id="keyTakeaway"
-              type="text"
-              maxLength={300}
-              value={takeaway}
-              onChange={(e) => {
-                const next = e.target.value;
-                setTakeaway(next);
-                scheduleAutosave({
-                  entryId: entry.id,
-                  summary,
-                  toolsUsed,
-                  takeaway: next,
-                });
-              }}
-              placeholder="Write one key lesson from today..."
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
-            />
-          </div>
-
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <p className="text-xs text-slate-400">
-              Changes autosave shortly after you stop typing.
+            <p className="text-xs text-[var(--color-text-muted)]">
+              Changes save automatically after you pause typing.
             </p>
             <button
               type="submit"
               disabled={saveState === "saving"}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0071e3] px-4 py-2 text-xs font-medium text-white shadow-xs hover:bg-[#0062c4] disabled:opacity-60 transition"
+              className="inline-flex items-center gap-1.5 min-h-[40px] rounded-[10px] bg-[var(--color-primary)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60 transition-colors duration-150"
             >
-              <Save className="h-3.5 w-3.5" />
+              <Save className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>Save Entry</span>
             </button>
           </div>

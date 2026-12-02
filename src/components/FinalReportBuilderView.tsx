@@ -48,12 +48,12 @@ export function FinalReportBuilderView({
   return (
     <div className="space-y-6">
       {/* Export Actions Bar */}
-      <div className="no-print crystalline-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print surface-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
             Final SIWES Report Starter (Chapters 2–4)
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[var(--color-text-secondary)]">
             Compiled automatically from your placement setup, {c2.totalLoggedDays} logged days, diagrams, and monthly summaries.
           </p>
         </div>
@@ -62,12 +62,15 @@ export function FinalReportBuilderView({
           <button
             type="button"
             onClick={() => void handleCopy("text")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 min-h-[38px] rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-surface-subtle)] transition-colors duration-150"
           >
             {copiedMode === "text" ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              <Check
+                className="h-3.5 w-3.5 text-[var(--color-success-text)]"
+                strokeWidth={1.75}
+              />
             ) : (
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
             )}
             <span>{copiedMode === "text" ? "Copied Text" : "Copy Text"}</span>
           </button>
@@ -75,12 +78,15 @@ export function FinalReportBuilderView({
           <button
             type="button"
             onClick={() => void handleCopy("markdown")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 min-h-[38px] rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-surface-subtle)] transition-colors duration-150"
           >
             {copiedMode === "markdown" ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              <Check
+                className="h-3.5 w-3.5 text-[var(--color-success-text)]"
+                strokeWidth={1.75}
+              />
             ) : (
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
             )}
             <span>
               {copiedMode === "markdown" ? "Copied Markdown" : "Copy Markdown"}
@@ -90,40 +96,40 @@ export function FinalReportBuilderView({
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 min-h-[38px] rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-surface-subtle)] transition-colors duration-150"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Download .md</span>
           </button>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0071e3] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#0062c4]"
+            className="inline-flex items-center gap-1.5 min-h-[38px] rounded-lg bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--color-primary-hover)] transition-colors duration-150"
           >
-            <Printer className="h-3.5 w-3.5" />
+            <Printer className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Print / Save PDF</span>
           </button>
         </div>
       </div>
 
       {/* Report Document Body */}
-      <article className="print-container bg-white text-slate-900 border border-slate-200 rounded-3xl p-6 sm:p-10 space-y-8">
-        <header className="border-b border-slate-200 pb-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <article className="print-container surface-panel p-6 sm:p-10 space-y-8 text-[var(--color-text-primary)]">
+        <header className="border-b border-[var(--color-border)] pb-5 max-w-[68ch]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
             SIWES Technical Report Starter
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-black">
+          <h1 className="mt-1 text-xl sm:text-2xl font-bold text-[var(--color-text-primary)]">
             {c2.companyName} — Industrial Training Report
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             {c2.studentName} ({c2.matricNo}) · {c2.department}
           </p>
         </header>
 
         {/* Chapter 2 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-black border-b border-slate-200 pb-1.5">
+          <h2 className="text-base sm:text-lg font-bold text-[var(--color-text-primary)] border-b border-[var(--color-border)] pb-1.5">
             Chapter 2 — Organization Profile &amp; Placement Particulars
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -131,14 +137,16 @@ export function FinalReportBuilderView({
               <strong>Host Organization:</strong> {c2.companyName}
             </div>
             <div>
-              <strong>Industry Sector:</strong> {c2.companySector || "Not specified"}
+              <strong>Industry Sector:</strong>{" "}
+              {c2.companySector || "Not specified"}
             </div>
             <div>
               <strong>Organization Address:</strong>{" "}
               {c2.companyAddress || "Not specified"}
             </div>
             <div>
-              <strong>Assigned Unit:</strong> {c2.assignedUnit || "Not specified"}
+              <strong>Assigned Unit:</strong>{" "}
+              {c2.assignedUnit || "Not specified"}
             </div>
             <div>
               <strong>Industry Supervisor:</strong> {c2.industrySupervisorName}
@@ -161,7 +169,7 @@ export function FinalReportBuilderView({
 
         {/* Chapter 3 */}
         <section className="space-y-5">
-          <h2 className="text-lg font-bold text-black border-b border-slate-200 pb-1.5">
+          <h2 className="text-base sm:text-lg font-bold text-[var(--color-text-primary)] border-b border-[var(--color-border)] pb-1.5">
             Chapter 3 — Weekly Activities, Diagrams &amp; Monthly Summaries
           </h2>
 
@@ -172,18 +180,18 @@ export function FinalReportBuilderView({
 
             return (
               <div key={week.weekNumber} className="space-y-3">
-                <div className="print-avoid-break rounded-2xl border border-slate-200 p-4 space-y-2.5">
-                  <h3 className="text-sm font-bold text-black">
+                <div className="print-avoid-break rounded-lg border border-[var(--color-border)] p-4 space-y-2.5">
+                  <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
                     Week {week.weekNumber} ({formatDisplayDate(week.startDate)} –{" "}
                     {formatDisplayDate(week.endDate)})
                   </h3>
 
                   {week.loggedEntries.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic">
+                    <p className="text-xs text-[var(--color-text-muted)] italic">
                       No activities logged for this week.
                     </p>
                   ) : (
-                    <ul className="space-y-1.5 text-xs text-slate-800 list-disc pl-4">
+                    <ul className="space-y-1.5 text-xs text-[var(--color-text-primary)] list-disc pl-4 max-w-[72ch]">
                       {week.loggedEntries.map((entry) => (
                         <li key={entry.dayNumber}>
                           <strong>
@@ -192,7 +200,7 @@ export function FinalReportBuilderView({
                           </strong>{" "}
                           {entry.activitySummary}
                           {entry.toolsUsed.length > 0 && (
-                            <span className="text-slate-500">
+                            <span className="text-[var(--color-text-secondary)]">
                               {" "}
                               [Tools: {entry.toolsUsed.join(", ")}]
                             </span>
@@ -208,25 +216,25 @@ export function FinalReportBuilderView({
                       <img
                         src={week.diagramUrl}
                         alt={`Week ${week.weekNumber} diagram`}
-                        className="max-h-56 object-contain rounded-lg border border-slate-200 bg-white"
+                        className="max-h-56 object-contain rounded-md border border-[var(--color-border)] bg-white"
                       />
                     </div>
                   )}
                 </div>
 
                 {monthlyAtBoundary && (
-                  <div className="print-avoid-break rounded-2xl border border-slate-300 bg-slate-50/80 p-4 space-y-1.5">
+                  <div className="print-avoid-break rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-4 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)]">
                         {monthlyAtBoundary.title}
                       </h4>
                       {monthlyAtBoundary.isAutoDraft && (
-                        <span className="no-print text-[10px] font-medium text-slate-500">
+                        <span className="no-print text-[10px] font-medium text-[var(--color-text-muted)]">
                           Auto-drafted from weekly logs
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-800 whitespace-pre-line leading-relaxed">
+                    <p className="text-xs text-[var(--color-text-primary)] whitespace-pre-line leading-relaxed max-w-[72ch]">
                       {monthlyAtBoundary.summaryText}
                     </p>
                   </div>
@@ -238,62 +246,64 @@ export function FinalReportBuilderView({
 
         {/* Chapter 4 */}
         <section className="space-y-4">
-          <h2 className="text-lg font-bold text-black border-b border-slate-200 pb-1.5">
+          <h2 className="text-base sm:text-lg font-bold text-[var(--color-text-primary)] border-b border-[var(--color-border)] pb-1.5">
             Chapter 4 — Deduplicated Tools Inventory &amp; Key Takeaways
           </h2>
 
           <div>
-            <h3 className="text-sm font-semibold text-black mb-2">
+            <h3 className="text-sm font-semibold text-[var(--color-text-primary)] mb-2">
               4.1 Tools &amp; Technologies Applied
             </h3>
             {report.chapter4.toolsInventory.length === 0 ? (
-              <p className="text-xs text-slate-500 italic">
+              <p className="text-xs text-[var(--color-text-muted)] italic">
                 No tools or technologies tagged yet.
               </p>
             ) : (
-              <table className="w-full border-collapse text-xs">
-                <thead>
-                  <tr>
-                    <th className="border border-slate-300 bg-slate-100 p-2 text-left">
-                      Tool / Technology
-                    </th>
-                    <th className="border border-slate-300 bg-slate-100 p-2 text-left">
-                      Days Used
-                    </th>
-                    <th className="border border-slate-300 bg-slate-100 p-2 text-left">
-                      Weeks
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.chapter4.toolsInventory.map((tool) => (
-                    <tr key={tool.name}>
-                      <td className="border border-slate-300 p-2 font-medium">
-                        {tool.name}
-                      </td>
-                      <td className="border border-slate-300 p-2 font-mono">
-                        {tool.daysUsedCount}
-                      </td>
-                      <td className="border border-slate-300 p-2 font-mono">
-                        {tool.weekNumbers.map((w) => `W${w}`).join(", ")}
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-xs">
+                  <thead>
+                    <tr>
+                      <th className="border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-2 text-left">
+                        Tool / Technology
+                      </th>
+                      <th className="border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-2 text-left">
+                        Days Used
+                      </th>
+                      <th className="border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-2 text-left">
+                        Weeks
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {report.chapter4.toolsInventory.map((tool) => (
+                      <tr key={tool.name}>
+                        <td className="border border-[var(--color-border)] p-2 font-medium">
+                          {tool.name}
+                        </td>
+                        <td className="border border-[var(--color-border)] p-2 font-mono">
+                          {tool.daysUsedCount}
+                        </td>
+                        <td className="border border-[var(--color-border)] p-2 font-mono">
+                          {tool.weekNumbers.map((w) => `W${w}`).join(", ")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-black mb-2">
+            <h3 className="text-sm font-semibold text-[var(--color-text-primary)] mb-2">
               4.2 Key Technical Takeaways
             </h3>
             {report.chapter4.keyTakeaways.length === 0 ? (
-              <p className="text-xs text-slate-500 italic">
+              <p className="text-xs text-[var(--color-text-muted)] italic">
                 No key takeaways recorded yet.
               </p>
             ) : (
-              <ul className="space-y-1.5 text-xs text-slate-800 list-disc pl-4">
+              <ul className="space-y-1.5 text-xs text-[var(--color-text-primary)] list-disc pl-4 max-w-[72ch]">
                 {report.chapter4.keyTakeaways.map((item, idx) => (
                   <li key={`${item.activityDate}-${idx}`}>
                     <strong>

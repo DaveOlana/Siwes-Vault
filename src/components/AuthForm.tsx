@@ -52,7 +52,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       });
 
       if (signInResult?.error) {
-        setError("Invalid email or password. Please check and try again.");
+        setError("Invalid email or password. Check your details and try again.");
         setSubmitting(false);
         return;
       }
@@ -60,42 +60,45 @@ export function AuthForm({ mode }: AuthFormProps) {
       router.push(isRegister ? "/setup" : "/dashboard");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError("Network error. Check your connection and try again.");
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center px-4 py-12 bg-[radial-gradient(ellipse_at_top,_rgba(0,113,227,0.06),_transparent_60%)]">
+    <main
+      id="main-content"
+      className="min-h-screen flex flex-col justify-center px-4 py-12 bg-[var(--color-background)]"
+    >
       <div className="mx-auto w-full max-w-[420px]">
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 mb-8 text-slate-900 hover:opacity-80 transition-opacity"
+          className="inline-flex items-center gap-2.5 mb-7 text-[var(--color-text-primary)] hover:opacity-85 transition-opacity duration-150"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0071e3] text-white shadow-sm">
-            <BookOpen className="h-4.5 w-4.5" strokeWidth={2.2} />
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-text-primary)] text-white">
+            <BookOpen className="h-4 w-4" strokeWidth={1.85} />
           </span>
-          <span className="text-lg font-semibold tracking-tight">
+          <span className="text-base font-semibold tracking-tight">
             SIWES Vault
           </span>
         </Link>
 
-        <div className="crystalline-card rounded-3xl p-7 sm:p-8">
+        <div className="surface-panel p-6 sm:p-8">
           <div className="mb-6">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-              {isRegister ? "Create your logbook" : "Welcome back"}
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--color-text-primary)]">
+              {isRegister ? "Create your student account" : "Sign in to your logbook"}
             </h1>
-            <p className="mt-1.5 text-sm text-slate-500">
+            <p className="mt-1.5 text-sm text-[var(--color-text-secondary)]">
               {isRegister
-                ? "Set up your student account to generate your 16-week SIWES schedule."
-                : "Sign in to continue logging your 16-week SIWES activities."}
+                ? "Set up your account to generate your 16-week SIWES schedule."
+                : "Continue logging your 16-week industrial training activities."}
             </p>
           </div>
 
           {error && (
             <div
               role="alert"
-              className="mb-5 rounded-2xl border border-red-200 bg-red-50/90 px-4 py-3 text-sm text-red-700"
+              className="mb-5 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--color-danger-text)]"
             >
               {error}
             </div>
@@ -106,7 +109,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               <div>
                 <label
                   htmlFor="name"
-                  className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
+                  className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5"
                 >
                   Full Name
                 </label>
@@ -119,7 +122,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                   placeholder="e.g. Chukwudi Ozioma Gospel"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                  className="field-input min-h-[42px] px-3.5 py-2 text-sm"
                 />
               </div>
             )}
@@ -127,7 +130,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             <div>
               <label
                 htmlFor="email"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
+                className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5"
               >
                 Email Address
               </label>
@@ -140,14 +143,14 @@ export function AuthForm({ mode }: AuthFormProps) {
                 placeholder="student@institution.edu.ng"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                className="field-input min-h-[42px] px-3.5 py-2 text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5"
+                className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5"
               >
                 Password
               </label>
@@ -162,18 +165,18 @@ export function AuthForm({ mode }: AuthFormProps) {
                   placeholder={isRegister ? "Minimum 8 characters" : "Enter your password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white pl-3.5 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition"
+                  className="field-input min-h-[42px] pl-3.5 pr-11 py-2 text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0071e3]/20"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-subtle)]"
                 >
                   {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff className="h-4 w-4" strokeWidth={1.75} />
                   ) : (
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-4 w-4" strokeWidth={1.75} />
                   )}
                 </button>
               </div>
@@ -182,29 +185,29 @@ export function AuthForm({ mode }: AuthFormProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071e3] px-4 py-3 text-sm font-medium text-white shadow-sm hover:bg-[#0062c4] disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-4 focus:ring-[#0071e3]/20 transition"
+              className="mt-2 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-150"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
                   <span>{isRegister ? "Creating account..." : "Signing in..."}</span>
                 </>
               ) : (
                 <>
                   <span>{isRegister ? "Create Account" : "Sign In"}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </>
               )}
             </button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center text-sm text-slate-500">
+          <div className="mt-6 pt-4 border-t border-[var(--color-border)] text-center text-xs text-[var(--color-text-secondary)]">
             {isRegister ? (
               <>
                 Already have an account?{" "}
                 <Link
                   href="/login"
-                  className="font-medium text-[#0071e3] hover:underline"
+                  className="font-medium text-[var(--color-primary)] hover:underline"
                 >
                   Sign in
                 </Link>
@@ -214,7 +217,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                 New to SIWES Vault?{" "}
                 <Link
                   href="/register"
-                  className="font-medium text-[#0071e3] hover:underline"
+                  className="font-medium text-[var(--color-primary)] hover:underline"
                 >
                   Create an account
                 </Link>
@@ -223,6 +226,6 @@ export function AuthForm({ mode }: AuthFormProps) {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

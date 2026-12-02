@@ -16,17 +16,20 @@ export default async function SetupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(0,113,227,0.06),_transparent_55%)] px-4 py-10 sm:py-14">
+    <main
+      id="main-content"
+      className="min-h-screen bg-[var(--color-background)] px-4 py-10 sm:py-14"
+    >
       <div className="mx-auto max-w-2xl">
-        <div className="mb-8 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0071e3] text-white shadow-sm">
-            <BookOpen className="h-5 w-5" strokeWidth={2.2} />
+        <div className="mb-7 flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
+            <BookOpen className="h-5 w-5" strokeWidth={1.85} />
           </span>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-[#0071e3]">
-              SIWES Vault · Onboarding
+            <p className="text-xs font-medium text-[var(--color-primary)]">
+              SIWES Vault · Placement Onboarding
             </p>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-text-primary)]">
               Set up your 16-week placement
             </h1>
           </div>
@@ -34,6 +37,6 @@ export default async function SetupPage() {
 
         <PlacementSetupForm defaultStudentName={session.user.name ?? ""} />
       </div>
-    </div>
+    </main>
   );
 }

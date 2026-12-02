@@ -28,6 +28,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen font-sans antialiased selection:bg-[#0071e3]/15 selection:text-[#0071e3]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[var(--color-surface)] focus:px-3.5 focus:py-2 focus:text-xs focus:font-medium focus:text-[var(--color-text-primary)] focus:border focus:border-[var(--color-border-strong)]"
+        >
+          Skip to main content
+        </a>
         {children}
       </body>
     </html>

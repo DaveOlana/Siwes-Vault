@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle,
   Download,
   Eraser,
-  Image as ImageIcon,
   Loader2,
   PenTool,
   Trash2,
@@ -44,14 +42,12 @@ export function WeeklyDiagramStudio({
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
-  // Sketchpad state
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const activeStrokeRef = useRef<Stroke | null>(null);
   const [penColor, setPenColor] = useState("#111827");
   const [penWidth, setPenWidth] = useState(2.5);
 
-  // Upload state
   const [compressedFile, setCompressedFile] = useState<File | null>(null);
   const [uploadMeta, setUploadMeta] = useState<{
     originalSize: number;
@@ -189,7 +185,6 @@ export function WeeklyDiagramStudio({
       const data = (await res.json().catch(() => ({}))) as {
         week?: SerializedWeek;
         error?: string;
-        code?: string;
       };
 
       if (!res.ok || !data.week) {
@@ -288,179 +283,174 @@ export function WeeklyDiagramStudio({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 sm:p-6 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white border border-slate-200 text-[#0071e3]">
-            <ImageIcon className="h-4 w-4" />
-          </span>
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">
-              Week {week.weekNumber} Diagram Studio
-            </h3>
-            <p className="text-xs text-slate-500">
-              Draw a sketch or upload a photo (compressed to max 2 MB, 1600px).
-            </p>
-          </div>
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+            Week {week.weekNumber} Sketch &amp; Diagram
+          </h3>
+          <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+            {cloudinaryConfigured
+              ? "Sketch directly below or attach a diagram image for this week."
+              : "Draw a technical sketch for this week and export it as a PNG."}
+          </p>
         </div>
 
-        {week.diagramUrl && (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowStudio((prev) => !prev)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
-            >
-              {showStudio ? "View Saved Diagram" : "Replace Diagram"}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleDeleteDiagram}
-              className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60 transition"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Delete</span>
-            </button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {cloudinaryConfigured && showStudio && (
+            <div className="inline-flex rounded-[9px] bg-[var(--color-input-bg)] p-0.5">
+              <button
+                type="button"
+                onClick={() => setMode("sketchpad")}
+                className={`inline-flex items-center gap-1.5 min-h-[32px] rounded-[7px] px-3 py-1 text-xs font-medium transition-all duration-150 ${
+                  mode === "sketchpad"
+                    ? "bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                }`}
+              >
+                <PenTool className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Sketchpad</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("upload")}
+                className={`inline-flex items-center gap-1.5 min-h-[32px] rounded-[7px] px-3 py-1 text-xs font-medium transition-all duration-150 ${
+                  mode === "upload"
+                    ? "bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                }`}
+              >
+                <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Upload</span>
+              </button>
+            </div>
+          )}
+
+          {week.diagramUrl && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowStudio((prev) => !prev)}
+                className="min-h-[34px] rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1 text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-input-bg)] transition-colors duration-150"
+              >
+                {showStudio ? "View Saved Diagram" : "Replace"}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleDeleteDiagram}
+                className="inline-flex items-center gap-1 min-h-[34px] rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-surface)] px-3 py-1 text-xs font-medium text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)] disabled:opacity-60 transition-colors duration-150"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Remove</span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
-
-      {!cloudinaryConfigured && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 flex items-start gap-2.5">
-          <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
-          <div>
-            <p className="font-medium">
-              Cloud image upload is waiting for Cloudinary keys in <code>.env</code>.
-            </p>
-            <p className="mt-0.5 text-amber-800">
-              Add <code>CLOUDINARY_CLOUD_NAME</code>, <code>CLOUDINARY_API_KEY</code>, and{" "}
-              <code>CLOUDINARY_API_SECRET</code> to upload diagrams. You can still draw on the sketchpad and download PNG files locally.
-            </p>
-          </div>
-        </div>
-      )}
 
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+          className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--color-danger-text)]"
         >
           {error}
         </div>
       )}
 
       {statusNotice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+        <div
+          aria-live="polite"
+          className="rounded-lg border border-[var(--color-success-border)] bg-[var(--color-success-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--color-success-text)]"
+        >
           {statusNotice}
         </div>
       )}
 
       {/* Existing Saved Diagram View */}
       {week.diagramUrl && !showStudio && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 space-y-2.5">
-          <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4 space-y-2.5">
+          <div className="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
             <span>
-              Source:{" "}
-              <strong className="text-slate-700">
-                {week.diagramSource === "sketchpad"
-                  ? "Sketchpad Drawing"
-                  : "Uploaded Image"}
-              </strong>
+              {week.diagramSource === "sketchpad"
+                ? "Sketchpad drawing"
+                : "Attached image"}
             </span>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={week.diagramUrl}
             alt={`Week ${week.weekNumber} SIWES diagram`}
-            className="max-h-[340px] w-full object-contain rounded-xl border border-slate-100 bg-white"
+            className="max-h-[340px] w-full object-contain rounded-lg border border-[var(--color-border)] bg-white"
           />
         </div>
       )}
 
-      {/* Diagram Creation Studio */}
+      {/* Diagram Creation Workspace */}
       {showStudio && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 space-y-4">
-          <div className="inline-flex rounded-xl bg-slate-100 p-1">
-            <button
-              type="button"
-              onClick={() => setMode("sketchpad")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                mode === "sketchpad"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <PenTool className="h-3.5 w-3.5" />
-              <span>Draw Sketch</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("upload")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                mode === "upload"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Upload className="h-3.5 w-3.5" />
-              <span>Upload Image</span>
-            </button>
-          </div>
-
-          {mode === "sketchpad" ? (
+        <div className="space-y-3">
+          {mode === "sketchpad" || !cloudinaryConfigured ? (
             <div className="space-y-3">
-              {/* Sketchpad Controls */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    { label: "Black", value: "#111827" },
-                    { label: "Blue", value: "#0071e3" },
-                    { label: "Red", value: "#dc2626" },
-                  ].map((swatch) => (
-                    <button
-                      key={swatch.value}
-                      type="button"
-                      onClick={() => setPenColor(swatch.value)}
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                        penColor === swatch.value
-                          ? "border-slate-900 bg-slate-900 text-white"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      {swatch.label}
-                    </button>
-                  ))}
+                  <div className="flex items-center gap-1.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] px-2 py-1">
+                    {[
+                      { label: "Black ink", value: "#111827" },
+                      { label: "Blue ink", value: "#0071e3" },
+                      { label: "Red ink", value: "#dc2626" },
+                    ].map((swatch) => {
+                      const active = penColor === swatch.value;
+                      return (
+                        <button
+                          key={swatch.value}
+                          type="button"
+                          aria-label={swatch.label}
+                          aria-pressed={active}
+                          onClick={() => setPenColor(swatch.value)}
+                          className={`flex h-7 w-7 items-center justify-center rounded-full transition-transform ${
+                            active
+                              ? "ring-2 ring-offset-1 ring-[var(--color-text-primary)] scale-105"
+                              : "opacity-75 hover:opacity-100"
+                          }`}
+                        >
+                          <span
+                            className="h-4 w-4 rounded-full block"
+                            style={{ backgroundColor: swatch.value }}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
 
                   <select
                     aria-label="Pen thickness"
                     value={penWidth}
                     onChange={(e) => setPenWidth(Number(e.target.value))}
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700"
+                    className="min-h-[36px] rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-primary)]"
                   >
-                    <option value={2}>Thin Pen</option>
-                    <option value={3.5}>Medium Pen</option>
-                    <option value={6}>Thick Pen</option>
+                    <option value={2}>Thin line</option>
+                    <option value={3.5}>Medium line</option>
+                    <option value={6}>Bold line</option>
                   </select>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={handleUndo}
                     disabled={strokes.length === 0}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                    className="inline-flex items-center gap-1 min-h-[34px] rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-input-bg)] disabled:opacity-40"
                   >
-                    <Undo2 className="h-3.5 w-3.5" />
+                    <Undo2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                     <span>Undo</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleClearCanvas}
                     disabled={strokes.length === 0}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                    className="inline-flex items-center gap-1 min-h-[34px] rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-input-bg)] disabled:opacity-40"
                   >
-                    <Eraser className="h-3.5 w-3.5" />
+                    <Eraser className="h-3.5 w-3.5" strokeWidth={1.75} />
                     <span>Clear</span>
                   </button>
                 </div>
@@ -470,52 +460,59 @@ export function WeeklyDiagramStudio({
                 ref={canvasRef}
                 width={900}
                 height={420}
+                aria-label={`Week ${week.weekNumber} sketchpad`}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                className="w-full h-56 sm:h-72 rounded-xl border border-slate-200 bg-white cursor-crosshair touch-none"
+                className="w-full h-56 sm:h-72 rounded-xl border border-[var(--color-border-strong)] bg-white cursor-crosshair touch-none shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button
                   type="button"
                   onClick={handleDownloadLocalSketch}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className={`inline-flex items-center gap-1.5 min-h-[38px] rounded-[10px] px-4 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                    cloudinaryConfigured
+                      ? "border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-input-bg)]"
+                      : "bg-[var(--color-text-primary)] text-white hover:bg-[#333336]"
+                  }`}
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
                   <span>Download PNG</span>
                 </button>
 
-                <button
-                  type="button"
-                  disabled={busy || !cloudinaryConfigured}
-                  onClick={handleSaveSketch}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0071e3] px-4 py-2 text-xs font-medium text-white hover:bg-[#0062c4] disabled:opacity-50"
-                >
-                  {busy ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>Uploading...</span>
-                    </>
-                  ) : (
-                    <span>Save Sketch to Week {week.weekNumber}</span>
-                  )}
-                </button>
+                {cloudinaryConfigured && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleSaveSketch}
+                    className="inline-flex items-center gap-1.5 min-h-[38px] rounded-[10px] bg-[var(--color-primary)] px-4 py-1.5 text-xs font-medium text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50 transition-colors duration-150"
+                  >
+                    {busy ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
+                        <span>Saving...</span>
+                      </>
+                    ) : (
+                      <span>Save Sketch to Week {week.weekNumber}</span>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           ) : (
             <div className="space-y-3">
               <label
                 htmlFor={`diagram-upload-w${week.weekNumber}`}
-                className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-6 text-center cursor-pointer hover:border-[#0071e3] transition"
+                className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] px-4 py-7 text-center cursor-pointer hover:border-[var(--color-primary)] transition-colors duration-150"
               >
-                <Upload className="h-5 w-5 text-slate-400 mb-2" />
-                <span className="text-xs font-medium text-slate-700">
-                  Choose a PNG, JPEG, or WebP image
-                </span>
-                <span className="mt-1 text-[11px] text-slate-400">
-                  Resized automatically to max 1600px and compressed under 2 MB
+                <Upload
+                  className="h-5 w-5 text-[var(--color-text-muted)] mb-2"
+                  strokeWidth={1.75}
+                />
+                <span className="text-xs font-medium text-[var(--color-text-primary)]">
+                  Select a PNG, JPEG, or WebP diagram
                 </span>
                 <input
                   id={`diagram-upload-w${week.weekNumber}`}
@@ -527,24 +524,23 @@ export function WeeklyDiagramStudio({
               </label>
 
               {uploadMeta && compressedFile && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
                     <span>
                       Ready: {uploadMeta.width}×{uploadMeta.height}px ·{" "}
-                      {formatBytes(uploadMeta.originalSize)} →{" "}
-                      <strong className="text-emerald-700">
+                      <strong className="text-[var(--color-success-text)]">
                         {formatBytes(uploadMeta.compressedSize)}
                       </strong>
                     </span>
                     <button
                       type="button"
-                      disabled={busy || !cloudinaryConfigured}
+                      disabled={busy}
                       onClick={() => uploadDiagramFile(compressedFile, "upload")}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0071e3] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#0062c4] disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 min-h-[36px] rounded-[10px] bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
                     >
                       {busy ? (
                         <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
                           <span>Uploading...</span>
                         </>
                       ) : (
@@ -556,8 +552,8 @@ export function WeeklyDiagramStudio({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={uploadMeta.previewUrl}
-                    alt="Compressed diagram preview"
-                    className="max-h-52 w-full object-contain rounded-lg border border-slate-200 bg-white"
+                    alt="Diagram preview"
+                    className="max-h-52 w-full object-contain rounded-lg border border-[var(--color-border)] bg-white"
                   />
                 </div>
               )}
