@@ -1,41 +1,51 @@
 # STATE — Current Verified Project Position
 
-**State updated:** 2026-12-01 (`BUILD M3` code, static checks & unit tests complete)
+**State updated:** 2026-12-01 (`M1`–`M3` local Docker PostgreSQL synced & L3 Live E2E verified; L4 Chrome DevTools blocked on host)
 **Editor/session:** Antigravity agent session (`28d654c9-2e13-456f-b466-96776a771848`)
-**Working tree:** `main` branch (`M1`, `M2`, and `M3` code complete & verified at L1–L2; local Docker Postgres + live Browser/Print QA pending Docker Desktop / Neon DB)
-**Last confirmed human authorization:** `OQ-09` physical YABATECH logbook layout + `BUILD M3` authorized by Dave Olana on 2026-12-01
+**Working tree:** `main` branch (code at `b79e2da` + `STATE.md` verification update)
+**Last confirmed human authorization:** Local Docker PostgreSQL setup + M1–M3 QA + GitHub push authorized by Dave Olana on 2026-12-01
 
 ---
 
 ## Verified facts (cite files / commands, not assumptions)
 
-- **Decisions Locked in [PROJECT.md](PROJECT.md) (2026-12-01):**
-  - **`OQ-09` (`AD-12`):** Modeled `@media print` A4 Official Logbook PDF directly on the physical YABATECH S.I.W.E.S Training Logbook pages supplied by the owner: Cover Identity Sheet (`01`, `PHOTO`, `MATRIC NO`, optional `PLACEMENT LIST NO`), per-week **Weekly Progress Chart** (`MON.`–`SAT.`, `Week Ending`) immediately followed by **For Sketches, Diagrams and Graphs** (`WEEK NO`, embedded diagram or blank drawing box, Student Signature/Date, Industry-Based Supervisor Comments + Name & Signature + Stamp), and **Monthly Summary of Work Experience** after every 5 weeks (`W5`, `W10`, `W15`, plus closing `W16` summary) with editable/auto-drafted text and Visiting/Institution Supervisor sign-off. Final Report Builder exports Chapters 2–4 as live preview, copyable Markdown/Plain Text, `.md` download, and A4 print PDF.
-- **M3 Schema & Code Implemented (2026-12-01):**
-  - `prisma/schema.prisma`: added optional `placementListNo` on `Placement` and `MonthlySummary` model (`monthNumber` 1–4, `startWeek`, `endWeek`, `summaryText`, `@@unique([placementId, monthNumber])`).
+- **Local Docker PostgreSQL (`docker-compose.yml`):**
+  - Docker Engine `v29.10.1` (`desktop-linux`) running on host.
+  - `postgres:16-alpine` container `siwes-vault-postgres` running and healthy on host port `5433`.
+  - `npx prisma db push` → **PASS** (`Your database is now in sync with your Prisma schema. Done in 13.08s`).
+- **M1–M3 Static, Unit & Build Checks (verified at `b79e2da`, 2026-12-01):**
   - `npx prisma generate` → **PASS** (Prisma Client `v6.19.3`).
-  - `src/lib/report-builder.ts`, `src/lib/logbook-service.ts`, `src/app/api/monthly-summaries/[monthNumber]/route.ts`.
-  - UI: `src/app/export/page.tsx`, `src/components/ExportStudioClient.tsx`, `src/components/OfficialLogbookPrintView.tsx`, `src/components/FinalReportBuilderView.tsx`, `src/components/AppHeader.tsx`, `src/app/globals.css` (`@media print` A4 rules).
-- **M3 Checks Executed & Passing (2026-12-01):**
-  - `npm test` (`vitest run`) → **PASS** (`4` test files, `24 / 24` tests passed: `date-engine.test.ts` 8/8, `validators.test.ts` 6/6, `report-builder.test.ts` 4/4, `m2-services.test.ts` 6/6).
+  - `npm test` (`vitest run`) → **PASS** (`4` test files, `24 / 24` tests passed).
   - `npm run typecheck` (`tsc --noEmit`) → **PASS** (`0` errors).
   - `npm run lint` (`eslint`) → **PASS** (`0` errors, `0` warnings).
-  - `npm run build` (`next build` / Next.js `16.4.6` Turbopack) → **PASS** (all pages & API routes including `/export` and `/api/monthly-summaries/[monthNumber]`).
-- **Pending Live Database, E2E & Print QA (Blocked on Host Docker / Neon DB):**
-  - Docker Desktop is still not installed on this Windows host (requires enabling `"Virtual Machine Platform"` as Administrator + reboot).
-  - Once PostgreSQL is running (`docker compose up -d` or Neon dev URL in `.env`), run `npx prisma db push` to apply `placementListNo` + `MonthlySummary`, then verify M1–M3 end-to-end in the browser and inspect A4 Chrome/Edge Print Preview.
+  - `npm run build` (`next build` / Next.js `16.4.6` Turbopack) → **PASS**.
+- **M1–M3 L3 Live E2E Runtime (`http://localhost:3000` + `siwes-vault-postgres`, 2026-12-01):** → **PASS**
+  - Unauthenticated `GET /api/placement` → `401`.
+  - `POST /api/auth/register` → `201`; `POST /api/auth/callback/credentials` → `302` with session cookie.
+  - Sunday Start Date (`2026-11-29`) `POST /api/placement` → `400`.
+  - Valid Placement (`2026-11-30`, `placementListNo: "1769"`) `POST /api/placement` → `201` (`16` weeks, `96` slots).
+  - Future-date `PATCH /api/entries/[id]` (`OQ-07`) → `403`.
+  - Day 1 `PATCH /api/entries/[id]` → `200` (`startDateLocked: true`, `loggedEntryCount: 1`).
+  - Locked Start Date `PATCH /api/placement` after logging → `409`.
+  - `GET /api/search?q=PostgreSQL&tool=PostgreSQL` → `200` (`1` matching entry).
+  - `POST /api/weeks/1/diagram` without Cloudinary env keys (`OQ-08`) → `503` (`CLOUDINARY_NOT_CONFIGURED` graceful fallback).
+  - `PUT /api/monthly-summaries/1` (`OQ-09` 5-week summary) → `200`.
+  - Authenticated SSR `GET /dashboard`, `GET /vault`, and `GET /export` → `200` (export output confirmed `1769`, `WEEKLY Progress Chart`, `For Sketches, Diagrams and Graphs`, and `MONTHLY SUMMARY OF WORK EXPERIENCE`).
+  - Synthetic QA test user removed cleanly afterward.
+- **L4 Chrome DevTools Browser Visual QA (Desktop `1280×800`, Mobile `390×844`, `@media print` preview):** **BLOCKED**
+  - `DevToolsActivePort` not found (`C:\Users\USER LOVE\AppData\Local\Google\Chrome\User Data\DevToolsActivePort` absent — Chrome remote debugging not active on host). Manual inspection in Edge/Chrome at `http://localhost:3000` recommended.
 
 ---
 
 ## Current milestone
 
-- **ID:** `M3 — Print-Ready Official Logbook PDF & One-Click Report Builder` (**CODE COMPLETE & VERIFIED L1–L2; L3/L4 PRINT QA PENDING DB**)
+- **ID:** `M1`–`M3` (`SIWES Vault V1` — **VERIFIED L1–L3 AGAINST LOCAL DOCKER POSTGRES; L4 VISUAL BROWSER QA BLOCKED ON HOST CHROME**)
 - **Relevant product gate:** **APPROVED** (`OQ-01`–`OQ-09` all settled)
 
 ---
 
 ## Next safe step
 
-1. Enable **Virtual Machine Platform** (`wsl --install --no-distribution` in Admin PowerShell), **reboot Windows**, and start **Docker Desktop** (or configure a Neon dev `DATABASE_URL` in `.env`).
-2. Run `docker compose up -d && npx prisma db push && npm run dev`.
-3. Complete live E2E + desktop/mobile/A4 Print Preview QA across `/setup`, `/dashboard`, `/vault`, and `/export` at `http://localhost:3000`.
+1. Run `npm run dev` and open `http://localhost:3000` in Edge or Chrome to visually inspect Desktop (`1280×800`), Mobile (`390×844`), HTML5 `<canvas>` sketchpad drawing, and A4 Print Preview (`Ctrl+P` on `/export`).
+2. Add Cloudinary keys (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) to `.env` when ready to test cloud diagram uploads live.
+3. Configure Neon PostgreSQL + Vercel environment variables when ready to authorize `RELEASE`.
